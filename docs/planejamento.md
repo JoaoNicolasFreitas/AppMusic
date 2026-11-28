@@ -11,22 +11,27 @@ Atualize o status aqui ao concluir cada item.
 - [x] Mapa de testes e bugs conhecidos — [testes.md](testes.md), [bugs-conhecidos.md](bugs-conhecidos.md)
 - [x] `CLAUDE.md` como mapa para agentes + skills do projeto em `.claude/skills/`
 
-## Fase 2 — Testes de caracterização (rede de segurança)
+## Fase 2 — Testes de caracterização (rede de segurança) — em grande parte ✅
 
-Objetivo: travar o comportamento **atual** antes de mudar qualquer coisa. Seguir a ordem de
-prioridade de [testes.md](testes.md#mapa-do-que-testar-prioridade).
+Objetivo: travar o comportamento **atual** antes de mudar qualquer coisa. Detalhes em [testes.md](testes.md).
 
-- [ ] Ambiente: Flutter SDK instalado, `flutter test` verde com os 19 testes atuais
-- [ ] `AppController` (prioridade 1)
-- [ ] `AudioLibraryService.scan` (prioridade 2)
-- [ ] Injeção de dependências mínima em `DownloadService` / `DownloadResolver` (D-03)
-- [ ] `DownloadService` e migrações (prioridades 3 e 4)
-- [ ] `DownloadResolver` cascata (prioridade 5)
+- [x] Ambiente: Flutter 3.50.1 instalado, os 17 testes originais verdes
+- [x] `AppController`
+- [x] `AudioLibraryService.scan` e ordenação
+- [x] Injeção mínima em `DownloadService` / `DownloadResolver` (D-03, parcial)
+- [x] `DownloadService` com SQLite real, HTTP local e migração v1→v5
+- [x] `DownloadResolver` cascata e links diretos
+- [x] Widgets: `TrackTile` e `DownloadScreen`
+- [x] Servidor do conversor Python
+- [ ] `MusicAudioHandler`, demais telas, Kotlin (ver "Ainda sem cobertura" em [testes.md](testes.md))
+
+Resultado: 101 testes Flutter + 20 Python, e 7 bugs confirmados por teste (B-01, B-03, B-04, B-09, B-10, B-11, B-12).
 
 ## Fase 3 — Correções guiadas por teste
 
 Cada bug de [bugs-conhecidos.md](bugs-conhecidos.md) com teste de regressão antes da correção.
-Sugestão de ordem: B-01 → B-02 → B-03 → B-04 → B-05 → resto.
+Os que já têm teste pulado são os mais baratos: remover o `skip`, corrigir, ver passar.
+Sugestão de ordem: B-12 → B-11 → B-01 → B-04 → B-03 → B-10 → B-09; depois B-02 e B-05 (Kotlin).
 
 ## Fase 4 — Melhorias (a decidir com o João)
 

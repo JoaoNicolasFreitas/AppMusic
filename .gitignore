@@ -33,3 +33,4 @@ venv/
 *.iws
 .DS_Store
 Thumbs.db
+.pytest_cache/

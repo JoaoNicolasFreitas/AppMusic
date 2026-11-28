@@ -13,13 +13,18 @@ import 'download_resolver.dart';
 typedef DownloadLibraryRefresh = Future<void> Function();
 
 class DownloadService extends ChangeNotifier {
-  DownloadService({this.onCompleted});
+  DownloadService({
+    this.onCompleted,
+    DownloadResolver? resolver,
+    this.databasePath = 'appmusic_downloads.db',
+  }) : _resolver = resolver ?? DownloadResolver();
 
   static const _channel = MethodChannel('appmusic/media_downloader');
   static const _events = EventChannel('appmusic/media_downloader/events');
 
   final DownloadLibraryRefresh? onCompleted;
-  final DownloadResolver _resolver = DownloadResolver();
+  final String databasePath;
+  final DownloadResolver _resolver;
   Database? _database;
   StreamSubscription<dynamic>? _eventSubscription;
   List<DownloadJob> jobs = const [];
@@ -31,7 +36,7 @@ class DownloadService extends ChangeNotifier {
   Future<void> initialize() async {
     if (_database != null) return;
     _database = await openDatabase(
-      'appmusic_downloads.db',
+      databasePath,
       version: 5,
       onCreate: (database, _) async {
         await database.execute('''

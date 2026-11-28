@@ -27,7 +27,7 @@ Regras de dependência (como está hoje, manter):
 - `models/` não depende de nada do app (só `audio_service` em `AudioTrack.toMediaItem`). É onde a lógica pura e testável deve morar.
 - `services/` não conhecem telas.
 - Telas falam com o `AppController` e, para downloads, direto com `controller.downloadService`.
-- `AppController` aceita os serviços por injeção no construtor (útil para testes), mas `DownloadService` instancia o `DownloadResolver` internamente (não injetável hoje).
+- `AppController` aceita os serviços por injeção no construtor. `DownloadService(resolver:, databasePath:)` e `DownloadResolver(pipedInstances:)` também — os padrões são os do app; os parâmetros existem para os testes (ver [testes.md](testes.md)).
 
 ## Lado nativo Android (`appmusic/android/app/src/main/kotlin/com/example/appmusic/`)
 

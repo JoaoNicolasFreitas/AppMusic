@@ -8,7 +8,12 @@ import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 import '../models/download_preview.dart';
 
 class DownloadResolver {
-  static const List<String> _pipedInstances = [
+  DownloadResolver({List<String>? pipedInstances})
+    : _pipedInstances = pipedInstances ?? defaultPipedInstances;
+
+  final List<String> _pipedInstances;
+
+  static const List<String> defaultPipedInstances = [
     'https://api.piped.private.coffee',
     'https://pipedapi.ducks.party',
     'https://pipedapi.adminforge.de',
