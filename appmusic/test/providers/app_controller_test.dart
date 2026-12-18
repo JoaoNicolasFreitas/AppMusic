@@ -36,26 +36,23 @@ void main() {
   });
 
   group('initialize', () {
-    test('restores favorites, playlists and theme saved earlier', () async {
+    test('restores favorites and playlists saved earlier', () async {
       // RN-15
       await prefs.setString('favorites', '["1","3"]');
       await prefs.setString('playlists', '{"Treino":["3","1"]}');
-      await prefs.setBool('dark_theme', false);
 
       final controller = buildController();
       await controller.initialize();
 
-      expect(controller.isDarkTheme, isFalse);
       expect(idsOf(controller.favorites), [1, 3]);
       expect(idsOf(controller.tracksInPlaylist('Treino')), [3, 1]);
       expect(idsOf(controller.tracks), [1, 2, 3]);
     });
 
-    test('defaults to dark theme and empty catalog on first run', () async {
+    test('defaults to empty catalog on first run', () async {
       final controller = buildController();
       await controller.initialize();
 
-      expect(controller.isDarkTheme, isTrue);
       expect(controller.catalog.favorites, isEmpty);
       expect(controller.catalog.playlists, isEmpty);
     });
@@ -298,16 +295,6 @@ void main() {
       );
       expect(player.played, isEmpty);
     });
-  });
-
-  test('toggleTheme flips and saves the preference', () async {
-    final controller = buildController();
-    await controller.initialize();
-
-    await controller.toggleTheme();
-
-    expect(controller.isDarkTheme, isFalse);
-    expect(await prefs.getBool('dark_theme'), isFalse);
   });
 
   group('downloads', () {

@@ -52,7 +52,6 @@ class AppController extends ChangeNotifier {
   bool isInitialized = false;
   bool isLoading = false;
   bool permissionDenied = false;
-  bool isDarkTheme = true;
   double playbackSpeed = 1.0;
   DateTime? sleepTimerEndsAt;
   String? errorMessage;
@@ -365,16 +364,6 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  Future<void> toggleTheme() async {
-    isDarkTheme = !isDarkTheme;
-    notifyListeners();
-    try {
-      await _preferences.setBool('dark_theme', isDarkTheme);
-    } catch (error) {
-      reportError('Não foi possível salvar o tema: $error');
-    }
-  }
-
   void reportError(Object error) {
     errorMessage = error.toString();
     notifyListeners();
@@ -398,7 +387,6 @@ class AppController extends ChangeNotifier {
 
   Future<void> _loadSavedData() async {
     try {
-      isDarkTheme = await _preferences.getBool('dark_theme') ?? true;
       onboardingCompleted =
           await _preferences.getBool('onboarding_completed') ?? false;
       listenedSeconds = await _preferences.getInt('listened_seconds') ?? 0;

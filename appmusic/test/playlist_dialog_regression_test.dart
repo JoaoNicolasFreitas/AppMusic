@@ -55,7 +55,7 @@ void main() {
         AnimatedBuilder(
           animation: controller,
           builder: (context, _) => MaterialApp(
-            theme: MusicPlayTheme.dark(),
+            theme: MusicPlayTheme.white(),
             home: Scaffold(body: PlaylistsScreen(controller: controller)),
           ),
         ),
@@ -101,7 +101,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: MusicPlayTheme.dark(),
+          theme: MusicPlayTheme.white(),
           home: PlaylistDetailScreen(
             controller: controller,
             playlistName: 'Anime Vibes',
@@ -126,7 +126,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: MusicPlayTheme.dark(),
+        theme: MusicPlayTheme.white(),
         home: Builder(
           builder: (context) => Scaffold(
             body: ElevatedButton(
@@ -171,7 +171,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: MusicPlayTheme.dark(),
+        theme: MusicPlayTheme.white(),
         home: Scaffold(body: LibraryScreen(controller: controller)),
       ),
     );

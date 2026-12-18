@@ -53,7 +53,8 @@ class _PlayerScreenState extends State<PlayerScreen>
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.controller,
     builder: (context, _) => Scaffold(
-      backgroundColor: MusicPlayColors.voidBlack,
+      backgroundColor: MusicPlayColors.canvasWhite,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: const Text('Tocando agora'),
         actions: [
@@ -62,12 +63,12 @@ class _PlayerScreenState extends State<PlayerScreen>
             icon: Icon(
               _isDiscView ? Icons.crop_square_rounded : Icons.album_rounded,
               size: 18,
-              color: MusicPlayColors.electricViolet,
+              color: MusicPlayColors.royalViolet,
             ),
             label: Text(
               _isDiscView ? 'Capa' : 'CD',
               style: const TextStyle(
-                color: MusicPlayColors.electricViolet,
+                color: MusicPlayColors.royalViolet,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -79,195 +80,172 @@ class _PlayerScreenState extends State<PlayerScreen>
           ),
         ],
       ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned(
-            top: 30,
-            left: -60,
-            right: -60,
-            child: Container(
-              height: 340,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    MusicPlayColors.neonPurple.withValues(alpha: 0.28),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          SafeArea(
-            child: StreamBuilder<MediaItem?>(
-              stream: widget.controller.audioHandler.mediaItem,
-              builder: (context, itemSnapshot) {
-                final item = itemSnapshot.data;
-                if (item == null) {
-                  return const Center(
-                    child: Text('Escolha uma música para tocar.'),
-                  );
-                }
-                final track = _findTrack(item);
-                if (track == null) {
-                  return const Center(
-                    child: Text('Esta música não está mais disponível.'),
-                  );
-                }
-
-                return StreamBuilder<PlaybackState>(
-                  stream: widget.controller.audioHandler.playbackState,
-                  builder: (context, playbackSnapshot) {
-                    final playing = playbackSnapshot.data?.playing ?? false;
-                    _syncDiscRotation(playing);
-
-                    return LayoutBuilder(
-                      builder: (context, constraints) {
-                        final coverSize = (constraints.maxWidth - 88)
-                            .clamp(190.0, 320.0)
-                            .toDouble();
-                        final isFav = widget.controller.catalog.favorites
-                            .contains('${track.id}');
-
-                        return SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 26,
-                            vertical: 12,
-                          ),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight - 24,
-                              maxWidth: 500,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                AnimatedBuilder(
-                                  animation: _rotationController,
-                                  builder: (context, child) => Transform.rotate(
-                                    angle: _isDiscView
-                                        ? _rotationController.value *
-                                              2 *
-                                              math.pi
-                                        : 0,
-                                    child: child,
-                                  ),
-                                  child: ArtworkTile(
-                                    track: track,
-                                    size: coverSize,
-                                    borderRadius: 28,
-                                    isDisc: _isDiscView,
-                                  ),
-                                ),
-                                const SizedBox(height: 24),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            track.title,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontSize: 22,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: -0.4,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            track.artist,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              color: MusicPlayColors.textMuted,
-                                              fontSize: 15,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    IconButton(
-                                      tooltip: 'Adicionar à playlist',
-                                      onPressed: () =>
-                                          _addToPlaylist(context, track),
-                                      icon: const Icon(
-                                        Icons.playlist_add_rounded,
-                                        color: MusicPlayColors.textPrimary,
-                                      ),
-                                    ),
-                                    IconButton(
-                                      tooltip: 'Favoritar',
-                                      onPressed: () => widget.controller
-                                          .toggleFavorite(track),
-                                      icon: Icon(
-                                        isFav
-                                            ? Icons.favorite_rounded
-                                            : Icons.favorite_border_rounded,
-                                        color: isFav
-                                            ? MusicPlayColors.electricViolet
-                                            : MusicPlayColors.textMuted,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 12),
-                                _SeekControl(
-                                  handler: widget.controller.audioHandler,
-                                  onError: widget.controller.reportError,
-                                ),
-                                const SizedBox(height: 8),
-                                _PlaybackControls(
-                                  handler: widget.controller.audioHandler,
-                                  onError: widget.controller.reportError,
-                                ),
-                                const SizedBox(height: 16),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    _ActionChipButton(
-                                      icon: Icons.timer_outlined,
-                                      label:
-                                          widget
-                                                  .controller
-                                                  .sleepTimerRemaining !=
-                                              null
-                                          ? 'Timer ${widget.controller.sleepTimerRemaining!.inMinutes + 1}m'
-                                          : 'Timer',
-                                      active:
-                                          widget
-                                              .controller
-                                              .sleepTimerRemaining !=
-                                          null,
-                                      onTap: () => _showSleepTimerSheet(context),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    _ActionChipButton(
-                                      icon: Icons.speed_rounded,
-                                      label:
-                                          '${widget.controller.playbackSpeed.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '')}x',
-                                      active:
-                                          widget.controller.playbackSpeed != 1.0,
-                                      onTap: () => _showSpeedSheet(context),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  },
+      body: MusicPlayAppBackground(
+        imageOpacity: 0.10,
+        child: SafeArea(
+          child: StreamBuilder<MediaItem?>(
+            stream: widget.controller.audioHandler.mediaItem,
+            builder: (context, itemSnapshot) {
+              final item = itemSnapshot.data;
+              if (item == null) {
+                return const Center(
+                  child: Text('Escolha uma música para tocar.'),
                 );
-              },
-            ),
+              }
+              final track = _findTrack(item);
+              if (track == null) {
+                return const Center(
+                  child: Text('Esta música não está mais disponível.'),
+                );
+              }
+
+              return StreamBuilder<PlaybackState>(
+                stream: widget.controller.audioHandler.playbackState,
+                builder: (context, playbackSnapshot) {
+                  final playing = playbackSnapshot.data?.playing ?? false;
+                  _syncDiscRotation(playing);
+
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      final coverSize = (constraints.maxWidth - 88)
+                          .clamp(190.0, 320.0)
+                          .toDouble();
+                      final isFav = widget.controller.catalog.favorites
+                          .contains('${track.id}');
+
+                      return SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 26,
+                          vertical: 12,
+                        ),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight - 24,
+                            maxWidth: 500,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              AnimatedBuilder(
+                                animation: _rotationController,
+                                builder: (context, child) => Transform.rotate(
+                                  angle: _isDiscView
+                                      ? _rotationController.value * 2 * math.pi
+                                      : 0,
+                                  child: child,
+                                ),
+                                child: ArtworkTile(
+                                  track: track,
+                                  size: coverSize,
+                                  borderRadius: 28,
+                                  isDisc: _isDiscView,
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          track.title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: MusicPlayColors.inkDeep,
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: -0.4,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          track.artist,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: MusicPlayColors.inkMuted,
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Adicionar à playlist',
+                                    onPressed: () =>
+                                        _addToPlaylist(context, track),
+                                    icon: const Icon(
+                                      Icons.playlist_add_rounded,
+                                      color: MusicPlayColors.inkDeep,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Favoritar',
+                                    onPressed: () =>
+                                        widget.controller.toggleFavorite(track),
+                                    icon: Icon(
+                                      isFav
+                                          ? Icons.favorite_rounded
+                                          : Icons.favorite_border_rounded,
+                                      color: isFav
+                                          ? MusicPlayColors.royalViolet
+                                          : MusicPlayColors.inkMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              _SeekControl(
+                                handler: widget.controller.audioHandler,
+                                onError: widget.controller.reportError,
+                              ),
+                              const SizedBox(height: 8),
+                              _PlaybackControls(
+                                handler: widget.controller.audioHandler,
+                                onError: widget.controller.reportError,
+                              ),
+                              const SizedBox(height: 16),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  _ActionChipButton(
+                                    icon: Icons.timer_outlined,
+                                    label:
+                                        widget.controller.sleepTimerRemaining !=
+                                            null
+                                        ? 'Timer ${(widget.controller.sleepTimerRemaining!.inSeconds / 60).ceil()}m'
+                                        : 'Timer',
+                                    active:
+                                        widget.controller.sleepTimerRemaining !=
+                                        null,
+                                    onTap: () => _showSleepTimerSheet(context),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  _ActionChipButton(
+                                    icon: Icons.speed_rounded,
+                                    label:
+                                        '${widget.controller.playbackSpeed.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '')}x',
+                                    active:
+                                        widget.controller.playbackSpeed != 1.0,
+                                    onTap: () => _showSpeedSheet(context),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              );
+            },
           ),
-        ],
+        ),
       ),
     ),
   );
@@ -317,7 +295,7 @@ class _PlayerScreenState extends State<PlayerScreen>
               ListTile(
                 leading: const Icon(
                   Icons.queue_music_rounded,
-                  color: MusicPlayColors.electricViolet,
+                  color: MusicPlayColors.royalViolet,
                 ),
                 title: Text(name),
                 onTap: () => Navigator.pop(sheetContext, name),
@@ -360,7 +338,7 @@ class _PlayerScreenState extends State<PlayerScreen>
               ListTile(
                 leading: const Icon(
                   Icons.timer_outlined,
-                  color: MusicPlayColors.electricViolet,
+                  color: MusicPlayColors.royalViolet,
                 ),
                 title: Text('Pausar em $minutes minutos'),
                 onTap: () {
@@ -404,7 +382,7 @@ class _PlayerScreenState extends State<PlayerScreen>
                   widget.controller.playbackSpeed == speed
                       ? Icons.check_circle_rounded
                       : Icons.speed_rounded,
-                  color: MusicPlayColors.electricViolet,
+                  color: MusicPlayColors.royalViolet,
                 ),
                 title: Text('${speed}x'),
                 onTap: () {
@@ -463,13 +441,17 @@ class _PlayerScreenState extends State<PlayerScreen>
                             qItem.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: MusicPlayColors.inkDeep,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           subtitle: Text(
                             qItem.artist ?? '',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: MusicPlayColors.textMuted,
+                              color: MusicPlayColors.inkMuted,
                             ),
                           ),
                           onTap: () async {
@@ -518,23 +500,26 @@ class _ActionChipButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: active
-            ? MusicPlayColors.neonPurple.withValues(alpha: 0.25)
-            : MusicPlayColors.surfaceDark,
+            ? MusicPlayColors.royalViolet
+            : MusicPlayColors.lavenderTint,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: active
-              ? MusicPlayColors.electricViolet
-              : MusicPlayColors.electricViolet.withValues(alpha: 0.18),
-        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: MusicPlayColors.electricViolet),
+          Icon(
+            icon,
+            size: 16,
+            color: active ? Colors.white : MusicPlayColors.royalViolet,
+          ),
           const SizedBox(width: 6),
           Text(
             label,
-            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: active ? Colors.white : MusicPlayColors.inkDeep,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),
@@ -567,9 +552,9 @@ class _SeekControl extends StatelessWidget {
             children: [
               SliderTheme(
                 data: SliderTheme.of(context).copyWith(
-                  activeTrackColor: MusicPlayColors.electricViolet,
-                  inactiveTrackColor: MusicPlayColors.surfaceElevated,
-                  thumbColor: Colors.white,
+                  activeTrackColor: MusicPlayColors.royalViolet,
+                  inactiveTrackColor: MusicPlayColors.lavenderTint,
+                  thumbColor: MusicPlayColors.royalViolet,
                 ),
                 child: Slider(
                   min: 0,
@@ -588,15 +573,17 @@ class _SeekControl extends StatelessWidget {
                     Text(
                       _formatDuration(Duration(milliseconds: position)),
                       style: const TextStyle(
-                        color: MusicPlayColors.textMuted,
+                        color: MusicPlayColors.inkMuted,
                         fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     Text(
                       _formatDuration(duration),
                       style: const TextStyle(
-                        color: MusicPlayColors.textMuted,
+                        color: MusicPlayColors.inkMuted,
                         fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
@@ -645,14 +632,15 @@ class _PlaybackControls extends StatelessWidget {
               ),
             ),
             color: shuffleOn
-                ? MusicPlayColors.electricViolet
-                : MusicPlayColors.textMuted,
+                ? MusicPlayColors.royalViolet
+                : MusicPlayColors.inkMuted,
             icon: const Icon(Icons.shuffle_rounded),
           ),
           IconButton(
             tooltip: 'Música anterior',
             onPressed: () => _run(handler.skipToPrevious),
             iconSize: 36,
+            color: MusicPlayColors.inkDeep,
             icon: const Icon(Icons.skip_previous_rounded),
           ),
           Container(
@@ -660,16 +648,17 @@ class _PlaybackControls extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: const LinearGradient(
                 colors: [
-                  MusicPlayColors.electricViolet,
-                  MusicPlayColors.neonPurple,
+                  Color(0xFF9346FF),
+                  MusicPlayColors.royalViolet,
+                  MusicPlayColors.royalVioletDeep,
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: MusicPlayColors.neonPurple.withValues(alpha: 0.55),
-                  blurRadius: 24,
+                  color: MusicPlayColors.royalViolet.withValues(alpha: 0.38),
+                  blurRadius: 22,
                   offset: const Offset(0, 6),
                 ),
               ],
@@ -688,6 +677,7 @@ class _PlaybackControls extends StatelessWidget {
             tooltip: 'Próxima música',
             onPressed: () => _run(handler.skipToNext),
             iconSize: 36,
+            color: MusicPlayColors.inkDeep,
             icon: const Icon(Icons.skip_next_rounded),
           ),
           IconButton(
@@ -701,8 +691,8 @@ class _PlaybackControls extends StatelessWidget {
               _run(() => handler.setRepeatMode(next));
             },
             color: repeatMode == AudioServiceRepeatMode.none
-                ? MusicPlayColors.textMuted
-                : MusicPlayColors.electricViolet,
+                ? MusicPlayColors.inkMuted
+                : MusicPlayColors.royalViolet,
             icon: Icon(
               repeatMode == AudioServiceRepeatMode.one
                   ? Icons.repeat_one_rounded

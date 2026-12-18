@@ -62,101 +62,73 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final isLast = _currentPage == _slides.length - 1;
     return Scaffold(
-      backgroundColor: MusicPlayColors.voidBlack,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned(
-            top: 70,
-            left: -40,
-            right: -40,
-            child: Container(
-              height: 320,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    MusicPlayColors.neonPurple.withValues(alpha: 0.28),
-                    Colors.transparent,
+      backgroundColor: MusicPlayColors.canvasWhite,
+      body: MusicPlayAppBackground(
+        imageOpacity: 0.11,
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${_currentPage + 1} / ${_slides.length}',
+                      style: const TextStyle(
+                        color: MusicPlayColors.inkDeep,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ),
-          ),
-          SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(
-                        '${_currentPage + 1} / ${_slides.length}',
-                        style: const TextStyle(
-                          color: MusicPlayColors.textPrimary,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: _slides.length,
+                  onPageChanged: (index) =>
+                      setState(() => _currentPage = index),
+                  itemBuilder: (context, index) =>
+                      _OnboardingSlide(data: _slides[index]),
                 ),
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    itemCount: _slides.length,
-                    onPageChanged: (index) =>
-                        setState(() => _currentPage = index),
-                    itemBuilder: (context, index) =>
-                        _OnboardingSlide(data: _slides[index]),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(28, 8, 28, 30),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (var i = 0; i < _slides.length; i++)
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 220),
-                              margin: const EdgeInsets.symmetric(horizontal: 5),
-                              width: i == _currentPage ? 11 : 9,
-                              height: i == _currentPage ? 11 : 9,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: i == _currentPage
-                                    ? MusicPlayColors.electricViolet
-                                    : const Color(0xFF39324B),
-                                boxShadow: i == _currentPage
-                                    ? [
-                                        BoxShadow(
-                                          color: MusicPlayColors.neonPurple
-                                              .withValues(alpha: 0.7),
-                                          blurRadius: 10,
-                                        ),
-                                      ]
-                                    : null,
-                              ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(28, 8, 28, 30),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (var i = 0; i < _slides.length; i++)
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            margin: const EdgeInsets.symmetric(horizontal: 5),
+                            width: i == _currentPage ? 11 : 9,
+                            height: i == _currentPage ? 11 : 9,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: i == _currentPage
+                                  ? MusicPlayColors.royalViolet
+                                  : const Color(0xFFD5C8F5),
                             ),
-                        ],
-                      ),
-                      const SizedBox(height: 26),
-                      NeonPillButton(
-                        label: isLast ? 'Começar' : 'Próximo',
-                        trailingIcon: Icons.arrow_forward_rounded,
-                        expanded: true,
-                        onPressed: _next,
-                      ),
-                    ],
-                  ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    NeonPillButton(
+                      label: isLast ? 'Começar' : 'Próximo',
+                      trailingIcon: Icons.arrow_forward_rounded,
+                      expanded: true,
+                      onPressed: _next,
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -208,11 +180,11 @@ class _OnboardingSlide extends StatelessWidget {
                     width: 270,
                     child: switch (data.kind) {
                       _IllustrationKind.headphones =>
-                        const _HeadphonesNeonIllustration(),
+                        const _HeadphonesWhiteIllustration(),
                       _IllustrationKind.phonePlayer =>
-                        const _PhonePlayerNeonIllustration(),
+                        const _PhonePlayerWhiteIllustration(),
                       _IllustrationKind.crownEqualizer =>
-                        const _CrownEqualizerNeonIllustration(),
+                        const _CrownEqualizerWhiteIllustration(),
                     },
                   ),
                 ),
@@ -224,7 +196,7 @@ class _OnboardingSlide extends StatelessWidget {
                     TextSpan(
                       text: '${data.titleTop}\n',
                       style: const TextStyle(
-                        color: MusicPlayColors.textPrimary,
+                        color: MusicPlayColors.inkDeep,
                         fontSize: 30,
                         fontWeight: FontWeight.w800,
                         height: 1.14,
@@ -234,7 +206,7 @@ class _OnboardingSlide extends StatelessWidget {
                     TextSpan(
                       text: data.titleAccent,
                       style: const TextStyle(
-                        color: MusicPlayColors.electricViolet,
+                        color: MusicPlayColors.royalViolet,
                         fontSize: 30,
                         fontWeight: FontWeight.w800,
                         height: 1.14,
@@ -250,8 +222,9 @@ class _OnboardingSlide extends StatelessWidget {
                 data.subtitle,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Color(0xFFC9C2DA),
+                  color: MusicPlayColors.inkMuted,
                   fontSize: 14.5,
+                  fontWeight: FontWeight.w500,
                   height: 1.45,
                 ),
               ),
@@ -263,8 +236,8 @@ class _OnboardingSlide extends StatelessWidget {
   );
 }
 
-class _HeadphonesNeonIllustration extends StatelessWidget {
-  const _HeadphonesNeonIllustration();
+class _HeadphonesWhiteIllustration extends StatelessWidget {
+  const _HeadphonesWhiteIllustration();
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -272,67 +245,61 @@ class _HeadphonesNeonIllustration extends StatelessWidget {
     children: [
       CustomPaint(
         size: const Size(260, 260),
-        painter: _NeonOrbitPainter(),
+        painter: _VioletOrbitPainter(),
       ),
-      const Positioned(
-        top: 32,
-        left: 28,
-        child: _FloatingNote(size: 32),
-      ),
-      const Positioned(
-        bottom: 36,
-        left: 34,
-        child: _FloatingNote(size: 24),
-      ),
-      const Positioned(
-        top: 38,
-        right: 34,
-        child: _FloatingNote(size: 22),
-      ),
+      const Positioned(top: 32, left: 28, child: _FloatingNote(size: 32)),
+      const Positioned(bottom: 36, left: 34, child: _FloatingNote(size: 24)),
+      const Positioned(top: 38, right: 34, child: _FloatingNote(size: 22)),
       Container(
         width: 148,
         height: 148,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [
-              MusicPlayColors.neonPurple.withValues(alpha: 0.42),
-              MusicPlayColors.surfaceDark.withValues(alpha: 0.2),
-            ],
-          ),
+          color: MusicPlayColors.surfaceWhite,
           border: Border.all(
-            color: MusicPlayColors.electricViolet.withValues(alpha: 0.55),
-            width: 2,
+            color: const Color(0xFFD9C7FF),
+            width: 2.4,
           ),
           boxShadow: [
             BoxShadow(
-              color: MusicPlayColors.neonPurple.withValues(alpha: 0.5),
+              color: MusicPlayColors.royalViolet.withValues(alpha: 0.22),
               blurRadius: 34,
+              spreadRadius: 2,
             ),
           ],
         ),
         child: const Icon(
           Icons.headphones_rounded,
           size: 86,
-          color: MusicPlayColors.textPrimary,
+          color: MusicPlayColors.royalViolet,
         ),
       ),
     ],
   );
 }
 
-class _PhonePlayerNeonIllustration extends StatelessWidget {
-  const _PhonePlayerNeonIllustration();
+class _PhonePlayerWhiteIllustration extends StatelessWidget {
+  const _PhonePlayerWhiteIllustration();
 
   @override
   Widget build(BuildContext context) => Stack(
     alignment: Alignment.center,
     children: [
-      // Background equalizer bars behind phone
       Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          for (final h in const [36.0, 62.0, 90.0, 48.0, 110.0, 70.0, 116.0, 56.0, 84.0, 40.0])
+          for (final h in const [
+            36.0,
+            62.0,
+            90.0,
+            48.0,
+            110.0,
+            70.0,
+            116.0,
+            56.0,
+            84.0,
+            40.0,
+          ])
             Container(
               width: 5,
               height: h,
@@ -341,8 +308,8 @@ class _PhonePlayerNeonIllustration extends StatelessWidget {
                 borderRadius: BorderRadius.circular(99),
                 gradient: LinearGradient(
                   colors: [
-                    MusicPlayColors.electricViolet.withValues(alpha: 0.75),
-                    MusicPlayColors.neonPurple.withValues(alpha: 0.2),
+                    MusicPlayColors.royalViolet.withValues(alpha: 0.65),
+                    MusicPlayColors.orchidGlow.withValues(alpha: 0.16),
                   ],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
@@ -360,16 +327,16 @@ class _PhonePlayerNeonIllustration extends StatelessWidget {
           height: 224,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFF0E091A),
+            color: MusicPlayColors.surfaceWhite,
             borderRadius: BorderRadius.circular(28),
             border: Border.all(
-              color: MusicPlayColors.electricViolet,
+              color: MusicPlayColors.royalViolet,
               width: 2.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: MusicPlayColors.neonPurple.withValues(alpha: 0.52),
-                blurRadius: 32,
+                color: MusicPlayColors.royalViolet.withValues(alpha: 0.22),
+                blurRadius: 28,
                 offset: const Offset(0, 10),
               ),
             ],
@@ -380,16 +347,16 @@ class _PhonePlayerNeonIllustration extends StatelessWidget {
               const Icon(
                 Icons.music_note_rounded,
                 size: 72,
-                color: MusicPlayColors.electricViolet,
+                color: MusicPlayColors.royalViolet,
               ),
               const SizedBox(height: 18),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
+                child: const LinearProgressIndicator(
                   value: 0.55,
                   minHeight: 4,
-                  color: MusicPlayColors.electricViolet,
-                  backgroundColor: MusicPlayColors.surfaceElevated,
+                  color: MusicPlayColors.royalViolet,
+                  backgroundColor: MusicPlayColors.lavenderTint,
                 ),
               ),
               const SizedBox(height: 18),
@@ -399,18 +366,18 @@ class _PhonePlayerNeonIllustration extends StatelessWidget {
                   const Icon(
                     Icons.shuffle_rounded,
                     size: 14,
-                    color: MusicPlayColors.textMuted,
+                    color: MusicPlayColors.inkMuted,
                   ),
                   const Icon(
                     Icons.skip_previous_rounded,
                     size: 20,
-                    color: Colors.white,
+                    color: MusicPlayColors.inkDeep,
                   ),
                   Container(
                     width: 34,
                     height: 34,
                     decoration: const BoxDecoration(
-                      color: MusicPlayColors.neonPurple,
+                      color: MusicPlayColors.royalViolet,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -422,12 +389,12 @@ class _PhonePlayerNeonIllustration extends StatelessWidget {
                   const Icon(
                     Icons.skip_next_rounded,
                     size: 20,
-                    color: Colors.white,
+                    color: MusicPlayColors.inkDeep,
                   ),
                   const Icon(
                     Icons.repeat_rounded,
                     size: 14,
-                    color: MusicPlayColors.textMuted,
+                    color: MusicPlayColors.inkMuted,
                   ),
                 ],
               ),
@@ -439,8 +406,8 @@ class _PhonePlayerNeonIllustration extends StatelessWidget {
   );
 }
 
-class _CrownEqualizerNeonIllustration extends StatelessWidget {
-  const _CrownEqualizerNeonIllustration();
+class _CrownEqualizerWhiteIllustration extends StatelessWidget {
+  const _CrownEqualizerWhiteIllustration();
 
   static const _bars = [
     26.0,
@@ -469,7 +436,7 @@ class _CrownEqualizerNeonIllustration extends StatelessWidget {
         children: [
           CustomPaint(
             size: const Size(122, 86),
-            painter: _NeonCrownPainter(),
+            painter: _VioletCrownPainter(),
           ),
           const SizedBox(height: 22),
           SizedBox(
@@ -487,21 +454,12 @@ class _CrownEqualizerNeonIllustration extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                       gradient: const LinearGradient(
                         colors: [
-                          MusicPlayColors.electricViolet,
-                          MusicPlayColors.neonPurple,
-                          Color(0xFF3A1078),
+                          MusicPlayColors.orchidGlow,
+                          MusicPlayColors.royalViolet,
                         ],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: MusicPlayColors.neonPurple.withValues(
-                            alpha: 0.45,
-                          ),
-                          blurRadius: 10,
-                        ),
-                      ],
                     ),
                   ),
               ],
@@ -522,17 +480,11 @@ class _FloatingNote extends StatelessWidget {
   Widget build(BuildContext context) => Icon(
     Icons.music_note_rounded,
     size: size,
-    color: MusicPlayColors.electricViolet.withValues(alpha: 0.85),
-    shadows: [
-      Shadow(
-        color: MusicPlayColors.neonPurple.withValues(alpha: 0.8),
-        blurRadius: 16,
-      ),
-    ],
+    color: MusicPlayColors.royalViolet.withValues(alpha: 0.85),
   );
 }
 
-class _NeonOrbitPainter extends CustomPainter {
+class _VioletOrbitPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2 + 18);
@@ -544,12 +496,12 @@ class _NeonOrbitPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
-      ..color = MusicPlayColors.neonPurple.withValues(alpha: 0.65);
+      ..color = MusicPlayColors.orchidGlow.withValues(alpha: 0.35);
 
     final corePaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..color = MusicPlayColors.electricViolet;
+      ..strokeWidth = 3.0
+      ..color = MusicPlayColors.royalViolet;
 
     final rect = Rect.fromCenter(
       center: Offset.zero,
@@ -565,7 +517,7 @@ class _NeonOrbitPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class _NeonCrownPainter extends CustomPainter {
+class _VioletCrownPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
@@ -582,16 +534,16 @@ class _NeonCrownPainter extends CustomPainter {
 
     final glow = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 9
+      ..strokeWidth = 8
       ..strokeJoin = StrokeJoin.round
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
-      ..color = MusicPlayColors.neonPurple.withValues(alpha: 0.8);
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8)
+      ..color = MusicPlayColors.orchidGlow.withValues(alpha: 0.45);
 
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.6
       ..strokeJoin = StrokeJoin.round
-      ..color = const Color(0xFFD59BFF);
+      ..color = MusicPlayColors.royalViolet;
 
     canvas.drawPath(path, glow);
     canvas.drawPath(path, stroke);

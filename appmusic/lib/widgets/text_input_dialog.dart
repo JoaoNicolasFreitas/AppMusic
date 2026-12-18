@@ -111,7 +111,7 @@ class _TextInputDialogState extends State<_TextInputDialog> {
             widget.helperText!,
             style: const TextStyle(
               fontSize: 13,
-              color: MusicPlayColors.textMuted,
+              color: MusicPlayColors.inkMuted,
             ),
           ),
           const SizedBox(height: 12),

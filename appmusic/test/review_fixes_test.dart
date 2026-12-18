@@ -64,7 +64,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: MusicPlayTheme.dark(),
+          theme: MusicPlayTheme.white(),
           home: AnimatedBuilder(
             animation: controller,
             builder: (context, _) => Scaffold(
@@ -100,7 +100,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: MusicPlayTheme.dark(),
+          theme: MusicPlayTheme.white(),
           home: Builder(
             builder: (rootContext) => Scaffold(
               body: ElevatedButton(
@@ -155,7 +155,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: MusicPlayTheme.dark(),
+          theme: MusicPlayTheme.white(),
           home: SettingsScreen(controller: controller, standalone: true),
         ),
       );
@@ -197,7 +197,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: MusicPlayTheme.dark(),
+          theme: MusicPlayTheme.white(),
           home: Scaffold(
             body: SearchScreen(
               controller: controller,
@@ -247,7 +247,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: MusicPlayTheme.dark(),
+          theme: MusicPlayTheme.white(),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(
               context,

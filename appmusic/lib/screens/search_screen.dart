@@ -36,26 +36,22 @@ class _SearchScreenState extends State<SearchScreen> {
   ];
 
   static const List<_MusicCategory> _featuredCategories = [
-    _MusicCategory('Pop', Icons.music_note_rounded, 'Pop hits'),
-    _MusicCategory('Eletrônica', Icons.headphones_rounded, 'Eletrônica mix'),
-    _MusicCategory('Hip Hop', Icons.equalizer_rounded, 'Hip Hop Trap'),
-    _MusicCategory('Rock', Icons.star_rounded, 'Rock classics'),
-    _MusicCategory('Games', Icons.sports_esports_rounded, 'Gaming music'),
-    _MusicCategory(
-      'Anime',
-      Icons.sentiment_satisfied_alt_rounded,
-      'Anime openings',
-    ),
+    _MusicCategory('Pop', Icons.music_note_rounded),
+    _MusicCategory('Eletrônica', Icons.headphones_rounded),
+    _MusicCategory('Hip Hop', Icons.equalizer_rounded),
+    _MusicCategory('Rock', Icons.star_rounded),
+    _MusicCategory('Games', Icons.sports_esports_rounded),
+    _MusicCategory('Anime', Icons.sentiment_satisfied_alt_rounded),
   ];
 
   static const List<_MusicCategory> _allCategories = [
     ..._featuredCategories,
-    _MusicCategory('Funk', Icons.speaker_rounded, 'Funk Brasil'),
-    _MusicCategory('Trap', Icons.bolt_rounded, 'Trap BR'),
-    _MusicCategory('Lo-Fi', Icons.nightlight_round, 'Lo-Fi beats'),
-    _MusicCategory('MPB', Icons.queue_music_rounded, 'MPB acústico'),
-    _MusicCategory('Sertanejo', Icons.mic_external_on_rounded, 'Sertanejo'),
-    _MusicCategory('Phonk', Icons.graphic_eq_rounded, 'Phonk drift'),
+    _MusicCategory('Funk', Icons.speaker_rounded),
+    _MusicCategory('Trap', Icons.bolt_rounded),
+    _MusicCategory('Lo-Fi', Icons.nightlight_round),
+    _MusicCategory('MPB', Icons.queue_music_rounded),
+    _MusicCategory('Sertanejo', Icons.mic_external_on_rounded),
+    _MusicCategory('Phonk', Icons.graphic_eq_rounded),
   ];
 
   final TextEditingController _textController = TextEditingController();
@@ -135,11 +131,12 @@ class _SearchScreenState extends State<SearchScreen> {
           onChanged: _applyQuery,
           onSubmitted: (v) => _applyQuery(v, immediateOnline: true),
           textInputAction: TextInputAction.search,
+          style: const TextStyle(color: MusicPlayColors.inkDeep),
           decoration: InputDecoration(
             hintText: 'Buscar músicas, artistas...',
             prefixIcon: const Icon(
               Icons.search_rounded,
-              color: MusicPlayColors.textMuted,
+              color: MusicPlayColors.inkDeep,
             ),
             suffixIcon: _query.isEmpty
                 ? null
@@ -160,23 +157,19 @@ class _SearchScreenState extends State<SearchScreen> {
               for (final chip in _popularSearches)
                 ActionChip(
                   label: Text(chip),
-                  backgroundColor: MusicPlayColors.surfaceElevated,
-                  side: BorderSide(
-                    color: MusicPlayColors.electricViolet.withValues(
-                      alpha: 0.18,
-                    ),
-                  ),
+                  backgroundColor: MusicPlayColors.lavenderTint,
+                  side: BorderSide.none,
                   shape: const StadiumBorder(),
                   labelStyle: const TextStyle(
-                    color: MusicPlayColors.textPrimary,
-                    fontWeight: FontWeight.w600,
+                    color: MusicPlayColors.inkDeep,
+                    fontWeight: FontWeight.w700,
                     fontSize: 13,
                   ),
                   onPressed: () => _applyQuery(chip, immediateOnline: true),
                 ),
             ],
           ),
-          const SizedBox(height: 26),
+          const SizedBox(height: 24),
           SectionHeader(
             title: 'Categorias',
             actionLabel: 'Ver mais',
@@ -200,7 +193,7 @@ class _SearchScreenState extends State<SearchScreen> {
               );
             },
           ),
-          const SizedBox(height: 26),
+          const SizedBox(height: 24),
           SectionHeader(
             title: 'Novidades',
             actionLabel: 'Ver mais',
@@ -217,28 +210,47 @@ class _SearchScreenState extends State<SearchScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: MusicPlayColors.surfaceDark,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: MusicPlayColors.electricViolet.withValues(alpha: 0.16),
-                ),
+                color: MusicPlayColors.surfaceWhite,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: MusicPlayColors.lavenderBorder),
+                boxShadow: MusicPlayTheme.softCardShadow(),
               ),
               child: const Text(
                 'Toque em uma categoria acima ou pesquise o nome de qualquer música para encontrar e baixar com 1 toque.',
-                style: TextStyle(color: MusicPlayColors.textMuted, height: 1.4),
+                style: TextStyle(color: MusicPlayColors.inkMuted, height: 1.4),
               ),
             )
           else
-            for (final track in recentLocal.take(6))
-              TrackTile(
-                controller: widget.controller,
-                track: track,
-                compactPadding: true,
-                onPlay: () =>
-                    widget.controller.playTrack(track, fromQueue: recentLocal),
+            Material(
+              color: MusicPlayColors.surfaceWhite,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: const BorderSide(color: MusicPlayColors.lavenderBorder),
               ),
+              child: Column(
+                children: [
+                  for (var i = 0; i < recentLocal.take(6).length; i++) ...[
+                    if (i > 0)
+                      const Divider(
+                        height: 1,
+                        indent: 76,
+                        endIndent: 16,
+                        color: Color(0xFFF1ECFA),
+                      ),
+                    TrackTile(
+                      controller: widget.controller,
+                      track: recentLocal[i],
+                      onPlay: () => widget.controller.playTrack(
+                        recentLocal[i],
+                        fromQueue: recentLocal,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
         ] else ...[
-          // Active search chips row for fast switching
           SizedBox(
             height: 38,
             child: ListView.separated(
@@ -251,19 +263,13 @@ class _SearchScreenState extends State<SearchScreen> {
                 return ActionChip(
                   label: Text(chip),
                   backgroundColor: selected
-                      ? MusicPlayColors.neonPurple
-                      : MusicPlayColors.surfaceElevated,
-                  side: BorderSide(
-                    color: selected
-                        ? MusicPlayColors.electricViolet
-                        : MusicPlayColors.electricViolet.withValues(
-                            alpha: 0.16,
-                          ),
-                  ),
+                      ? MusicPlayColors.royalViolet
+                      : MusicPlayColors.lavenderTint,
+                  side: BorderSide.none,
                   shape: const StadiumBorder(),
                   labelStyle: TextStyle(
-                    color: Colors.white,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? Colors.white : MusicPlayColors.inkDeep,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     fontSize: 12.5,
                   ),
                   onPressed: () => _applyQuery(chip, immediateOnline: true),
@@ -274,14 +280,27 @@ class _SearchScreenState extends State<SearchScreen> {
           const SizedBox(height: 20),
           if (localMatches.isNotEmpty) ...[
             const SectionHeader(title: 'Na sua biblioteca'),
-            for (final track in localMatches)
-              TrackTile(
-                controller: widget.controller,
-                track: track,
-                compactPadding: true,
-                onPlay: () =>
-                    widget.controller.playTrack(track, fromQueue: localMatches),
+            Material(
+              color: MusicPlayColors.surfaceWhite,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: const BorderSide(color: MusicPlayColors.lavenderBorder),
               ),
+              child: Column(
+                children: [
+                  for (final track in localMatches)
+                    TrackTile(
+                      controller: widget.controller,
+                      track: track,
+                      onPlay: () => widget.controller.playTrack(
+                        track,
+                        fromQueue: localMatches,
+                      ),
+                    ),
+                ],
+              ),
+            ),
             const SizedBox(height: 18),
           ],
           Row(
@@ -290,8 +309,9 @@ class _SearchScreenState extends State<SearchScreen> {
                 child: Text(
                   'Encontrado online',
                   style: TextStyle(
+                    color: MusicPlayColors.inkDeep,
                     fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -300,7 +320,10 @@ class _SearchScreenState extends State<SearchScreen> {
                 const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: MusicPlayColors.royalViolet,
+                  ),
                 ),
             ],
           ),
@@ -309,14 +332,15 @@ class _SearchScreenState extends State<SearchScreen> {
             Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: MusicPlayColors.surfaceDark,
-                borderRadius: BorderRadius.circular(18),
+                color: MusicPlayColors.surfaceWhite,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: MusicPlayColors.lavenderBorder),
               ),
               child: Text(
                 localMatches.isNotEmpty
                     ? 'Exibindo suas músicas locais para "$_query". Conecte-se à internet para buscar novas músicas online.'
                     : 'Nenhum resultado encontrado para "$_query".',
-                style: const TextStyle(color: MusicPlayColors.textMuted),
+                style: const TextStyle(color: MusicPlayColors.inkMuted),
               ),
             )
           else
@@ -325,17 +349,25 @@ class _SearchScreenState extends State<SearchScreen> {
                 widget.controller,
                 widget.controller.downloadService,
               ]),
-              builder: (context, _) => Column(
-                children: [
-                  for (final item in _onlineResults)
-                    _OnlineResultTile(
-                      item: item,
-                      controller: widget.controller,
-                      isResolving: _resolvingIds.contains(item.videoId),
-                      onQuickDownload: () => _quickDownload(item),
-                      onChooseFormat: () => _chooseFormatAndDownload(item),
-                    ),
-                ],
+              builder: (context, _) => Material(
+                color: MusicPlayColors.surfaceWhite,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                  side: const BorderSide(color: MusicPlayColors.lavenderBorder),
+                ),
+                child: Column(
+                  children: [
+                    for (final item in _onlineResults)
+                      _OnlineResultTile(
+                        item: item,
+                        controller: widget.controller,
+                        isResolving: _resolvingIds.contains(item.videoId),
+                        onQuickDownload: () => _quickDownload(item),
+                        onChooseFormat: () => _chooseFormatAndDownload(item),
+                      ),
+                  ],
+                ),
               ),
             ),
         ],
@@ -364,7 +396,9 @@ class _SearchScreenState extends State<SearchScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Baixando "${item.title}" para ouvir offline.')),
+          SnackBar(
+            content: Text('Baixando "${item.title}" para ouvir offline.'),
+          ),
         );
       }
     } catch (error) {
@@ -405,6 +439,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
+                    color: MusicPlayColors.inkDeep,
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                   ),
@@ -412,7 +447,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 const SizedBox(height: 6),
                 const Text(
                   'Escolha o formato para download:',
-                  style: TextStyle(color: MusicPlayColors.textMuted),
+                  style: TextStyle(color: MusicPlayColors.inkMuted),
                 ),
                 const SizedBox(height: 12),
                 for (var i = 0; i < preview.options.length; i++)
@@ -420,7 +455,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(
                       Icons.download_rounded,
-                      color: MusicPlayColors.electricViolet,
+                      color: MusicPlayColors.royalViolet,
                     ),
                     title: Text(preview.options[i].label),
                     onTap: () => Navigator.pop(sheetContext, i),
@@ -467,7 +502,11 @@ class _SearchScreenState extends State<SearchScreen> {
             children: [
               const Text(
                 'Todas as categorias',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+                style: TextStyle(
+                  color: MusicPlayColors.inkDeep,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 16),
               Expanded(
@@ -475,9 +514,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   itemCount: _allCategories.length,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.96,
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    mainAxisExtent: 98,
                   ),
                   itemBuilder: (context, index) {
                     final cat = _allCategories[index];
@@ -500,11 +539,10 @@ class _SearchScreenState extends State<SearchScreen> {
 }
 
 class _MusicCategory {
-  const _MusicCategory(this.label, this.icon, this.searchQuery);
+  const _MusicCategory(this.label, this.icon);
 
   final String label;
   final IconData icon;
-  final String searchQuery;
 }
 
 class _CategoryCard extends StatelessWidget {
@@ -515,59 +553,31 @@ class _CategoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: MusicPlayColors.surfaceDark,
+    color: MusicPlayColors.lavenderTint,
     borderRadius: BorderRadius.circular(20),
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: MusicPlayColors.electricViolet.withValues(alpha: 0.16),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            category.icon,
+            size: 32,
+            color: MusicPlayColors.royalViolet,
           ),
-          gradient: LinearGradient(
-            colors: [
-              MusicPlayColors.neonPurple.withValues(alpha: 0.14),
-              MusicPlayColors.surfaceDark,
-            ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+          const SizedBox(height: 8),
+          Text(
+            category.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: MusicPlayColors.inkDeep,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: MusicPlayColors.neonPurple.withValues(alpha: 0.42),
-                    blurRadius: 18,
-                  ),
-                ],
-              ),
-              child: Icon(
-                category.icon,
-                size: 30,
-                color: MusicPlayColors.electricViolet,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              category.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: MusicPlayColors.textPrimary,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     ),
   );
@@ -612,17 +622,17 @@ class _OnlineResultTile extends StatelessWidget {
         : '';
 
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       leading: ClipRRect(
         borderRadius: BorderRadius.circular(14),
         child: SizedBox.square(
           dimension: 52,
           child: item.thumbnailUrl == null
               ? const ColoredBox(
-                  color: MusicPlayColors.surfaceElevated,
+                  color: MusicPlayColors.lavenderTint,
                   child: Icon(
                     Icons.music_note_rounded,
-                    color: MusicPlayColors.electricViolet,
+                    color: MusicPlayColors.royalViolet,
                   ),
                 )
               : Image.network(
@@ -630,10 +640,10 @@ class _OnlineResultTile extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) =>
                       const ColoredBox(
-                        color: MusicPlayColors.surfaceElevated,
+                        color: MusicPlayColors.lavenderTint,
                         child: Icon(
                           Icons.music_note_rounded,
-                          color: MusicPlayColors.electricViolet,
+                          color: MusicPlayColors.royalViolet,
                         ),
                       ),
                 ),
@@ -643,13 +653,17 @@ class _OnlineResultTile extends StatelessWidget {
         item.title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+        style: const TextStyle(
+          color: MusicPlayColors.inkDeep,
+          fontWeight: FontWeight.w700,
+          fontSize: 15,
+        ),
       ),
       subtitle: Text(
         '${item.artist}$durationText',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(color: MusicPlayColors.textMuted, fontSize: 13),
+        style: const TextStyle(color: MusicPlayColors.inkMuted, fontSize: 13),
       ),
       onTap: isDownloaded
           ? () => _playDownloaded(matchingJob!.mediaId!)
@@ -665,7 +679,7 @@ class _OnlineResultTile extends StatelessWidget {
                 height: 22,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.4,
-                  color: MusicPlayColors.electricViolet,
+                  color: MusicPlayColors.royalViolet,
                 ),
               ),
             )
@@ -677,7 +691,7 @@ class _OnlineResultTile extends StatelessWidget {
                 width: 28,
                 height: 28,
                 decoration: const BoxDecoration(
-                  color: MusicPlayColors.neonPurple,
+                  color: MusicPlayColors.royalViolet,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -694,19 +708,14 @@ class _OnlineResultTile extends StatelessWidget {
               icon: Container(
                 width: 32,
                 height: 32,
-                decoration: BoxDecoration(
-                  color: MusicPlayColors.neonPurple.withValues(alpha: 0.2),
+                decoration: const BoxDecoration(
+                  color: MusicPlayColors.lavenderTint,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: MusicPlayColors.electricViolet.withValues(
-                      alpha: 0.45,
-                    ),
-                  ),
                 ),
                 child: const Icon(
                   Icons.arrow_downward_rounded,
                   size: 18,
-                  color: MusicPlayColors.electricViolet,
+                  color: MusicPlayColors.royalViolet,
                 ),
               ),
             ),
@@ -715,7 +724,7 @@ class _OnlineResultTile extends StatelessWidget {
             onPressed: onChooseFormat,
             icon: const Icon(
               Icons.more_vert_rounded,
-              color: MusicPlayColors.textMuted,
+              color: MusicPlayColors.inkMuted,
             ),
           ),
         ],

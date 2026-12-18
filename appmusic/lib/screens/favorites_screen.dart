@@ -16,103 +16,107 @@ class FavoritesScreen extends StatelessWidget {
     builder: (context, _) {
       final favorites = controller.favorites;
       return Scaffold(
+        backgroundColor: MusicPlayColors.canvasWhite,
         appBar: AppBar(title: const Text('Favoritos')),
-        body: favorites.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 74,
-                        height: 74,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: MusicPlayColors.neonPurple.withValues(
-                            alpha: 0.16,
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.favorite_rounded,
-                          size: 36,
-                          color: MusicPlayColors.electricViolet,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Nenhuma música favorita ainda',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Marque o coração no Player ou no menu de qualquer música para salvá-la aqui.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: MusicPlayColors.textMuted),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            : Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
-                    child: Row(
+        body: MusicPlayAppBackground(
+          imageOpacity: 0.08,
+          child: favorites.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Expanded(
-                          child: Text(
-                            '${favorites.length} ${favorites.length == 1 ? 'música curtida' : 'músicas curtidas'}',
-                            style: const TextStyle(
-                              color: MusicPlayColors.textMuted,
-                              fontWeight: FontWeight.w600,
-                            ),
+                        Container(
+                          width: 74,
+                          height: 74,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: MusicPlayColors.lavenderTint,
+                          ),
+                          child: const Icon(
+                            Icons.favorite_rounded,
+                            size: 36,
+                            color: MusicPlayColors.royalViolet,
                           ),
                         ),
-                        IconButton.filledTonal(
-                          tooltip: 'Aleatório',
-                          onPressed: () {
-                            final shuffled = List<AudioTrack>.from(favorites)
-                              ..shuffle();
-                            controller.safePlayTrack(
-                              shuffled.first,
-                              fromQueue: shuffled,
-                            );
-                          },
-                          icon: const Icon(Icons.shuffle_rounded),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Nenhuma música favorita ainda',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: MusicPlayColors.inkDeep,
+                                fontWeight: FontWeight.w800,
+                              ),
                         ),
-                        const SizedBox(width: 8),
-                        FilledButton.icon(
-                          onPressed: () => controller.safePlayTrack(
-                            favorites.first,
-                            fromQueue: favorites,
-                          ),
-                          icon: const Icon(Icons.play_arrow_rounded),
-                          label: const Text('Tocar tudo'),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Marque o coração no Player ou no menu de qualquer música para salvá-la aqui.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: MusicPlayColors.inkMuted),
                         ),
                       ],
                     ),
                   ),
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: favorites.length,
-                      itemBuilder: (context, index) {
-                        final track = favorites[index];
-                        return TrackTile(
-                          controller: controller,
-                          track: track,
-                          onPlay: () => controller.playTrack(
-                            track,
-                            fromQueue: favorites,
+                )
+              : Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${favorites.length} ${favorites.length == 1 ? 'música curtida' : 'músicas curtidas'}',
+                              style: const TextStyle(
+                                color: MusicPlayColors.inkMuted,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ),
-                        );
-                      },
+                          IconButton.filledTonal(
+                            tooltip: 'Aleatório',
+                            onPressed: () {
+                              final shuffled = List<AudioTrack>.from(favorites)
+                                ..shuffle();
+                              controller.safePlayTrack(
+                                shuffled.first,
+                                fromQueue: shuffled,
+                              );
+                            },
+                            icon: const Icon(Icons.shuffle_rounded),
+                          ),
+                          const SizedBox(width: 8),
+                          FilledButton.icon(
+                            onPressed: () => controller.safePlayTrack(
+                              favorites.first,
+                              fromQueue: favorites,
+                            ),
+                            icon: const Icon(Icons.play_arrow_rounded),
+                            label: const Text('Tocar tudo'),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: favorites.length,
+                        itemBuilder: (context, index) {
+                          final track = favorites[index];
+                          return TrackTile(
+                            controller: controller,
+                            track: track,
+                            onPlay: () => controller.playTrack(
+                              track,
+                              fromQueue: favorites,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+        ),
       );
     },
   );

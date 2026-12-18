@@ -101,21 +101,22 @@ class _ArtworkTileState extends State<ArtworkTile> {
 
     if (widget.isDisc) {
       final spindleOuter = (widget.size * 0.24).clamp(24.0, 74.0);
-      final spindleInner = spindleOuter * 0.42;
+      final spindleInner = spindleOuter * 0.44;
       return Container(
         width: widget.size,
         height: widget.size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(
-            color: MusicPlayColors.electricViolet.withValues(alpha: 0.45),
-            width: 2.2,
+            color: MusicPlayColors.orchidGlow.withValues(alpha: 0.6),
+            width: 3,
           ),
           boxShadow: [
             BoxShadow(
-              color: MusicPlayColors.neonPurple.withValues(alpha: 0.36),
-              blurRadius: 32,
+              color: MusicPlayColors.royalViolet.withValues(alpha: 0.24),
+              blurRadius: 34,
               spreadRadius: 2,
+              offset: const Offset(0, 10),
             ),
           ],
         ),
@@ -125,17 +126,16 @@ class _ArtworkTileState extends State<ArtworkTile> {
             alignment: Alignment.center,
             children: [
               content,
-              // Subtle vinyl sheen & ring overlay
               IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        Colors.black.withValues(alpha: 0.35),
+                        Colors.black.withValues(alpha: 0.22),
                         Colors.transparent,
-                        Colors.white.withValues(alpha: 0.06),
-                        Colors.black.withValues(alpha: 0.28),
+                        Colors.white.withValues(alpha: 0.14),
+                        Colors.black.withValues(alpha: 0.18),
                       ],
                       stops: const [0.0, 0.35, 0.72, 1.0],
                     ),
@@ -149,11 +149,9 @@ class _ArtworkTileState extends State<ArtworkTile> {
                   height: spindleOuter,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: MusicPlayColors.surfaceDark.withValues(alpha: 0.85),
+                    color: MusicPlayColors.surfaceWhite.withValues(alpha: 0.92),
                     border: Border.all(
-                      color: MusicPlayColors.electricViolet.withValues(
-                        alpha: 0.55,
-                      ),
+                      color: MusicPlayColors.royalViolet.withValues(alpha: 0.5),
                       width: 1.8,
                     ),
                   ),
@@ -163,9 +161,9 @@ class _ArtworkTileState extends State<ArtworkTile> {
                     height: spindleInner,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: MusicPlayColors.voidBlack,
+                      color: MusicPlayColors.canvasWhite,
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.22),
+                        color: MusicPlayColors.lavenderBorder,
                       ),
                     ),
                   ),
@@ -195,9 +193,8 @@ class _FallbackCover extends StatelessWidget {
     decoration: BoxDecoration(
       gradient: const LinearGradient(
         colors: [
-          Color(0xFF34185F),
-          Color(0xFF1A1130),
-          MusicPlayColors.surfaceDark,
+          Color(0xFF471A8C),
+          MusicPlayColors.deepCoverBg,
         ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
@@ -208,7 +205,7 @@ class _FallbackCover extends StatelessWidget {
       child: Icon(
         isDisc ? Icons.album_rounded : Icons.music_note_rounded,
         size: size * 0.42,
-        color: MusicPlayColors.electricViolet,
+        color: const Color(0xFFD9AEFF),
       ),
     ),
   );

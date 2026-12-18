@@ -16,9 +16,10 @@ Future<void> main() async {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: MusicPlayColors.surfaceDark,
-      systemNavigationBarIconBrightness: Brightness.light,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      systemNavigationBarColor: MusicPlayColors.surfaceWhite,
+      systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
   runApp(const AppMusicBootstrap());
@@ -88,7 +89,7 @@ class _AppMusicBootstrapState extends State<AppMusicBootstrap> {
     }
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: MusicPlayTheme.dark(),
+      theme: MusicPlayTheme.white(),
       home: const MusicPlaySplashScreen(),
     );
   }

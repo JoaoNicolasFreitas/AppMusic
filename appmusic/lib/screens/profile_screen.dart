@@ -24,9 +24,9 @@ class ProfileScreen extends StatelessWidget {
       return ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
-          // Top Anime Neon Banner + Circular Avatar + Name/Handle + Premium badge
+          // Top Anime White-Violet Banner + Circular Avatar + Name/Handle + Premium badge
           SizedBox(
-            height: 248,
+            height: 252,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -34,7 +34,7 @@ class ProfileScreen extends StatelessWidget {
                   top: 0,
                   left: 0,
                   right: 0,
-                  height: 190,
+                  height: 196,
                   child: ShaderMask(
                     shaderCallback: (rect) => const LinearGradient(
                       colors: [
@@ -42,17 +42,17 @@ class ProfileScreen extends StatelessWidget {
                         Colors.white,
                         Colors.transparent,
                       ],
-                      stops: [0.0, 0.58, 1.0],
+                      stops: [0.0, 0.62, 1.0],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     ).createShader(rect),
                     blendMode: BlendMode.dstIn,
                     child: Image.asset(
-                      'assets/images/anime_hero.png',
+                      'assets/images/anime_light_bg.png',
                       fit: BoxFit.cover,
-                      alignment: const Alignment(0, -0.35),
+                      alignment: const Alignment(0, -0.22),
                       errorBuilder: (context, error, stackTrace) =>
-                          const ColoredBox(color: MusicPlayColors.surfaceDark),
+                          const ColoredBox(color: MusicPlayColors.lavenderTint),
                     ),
                   ),
                 ),
@@ -67,7 +67,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     icon: const Icon(
                       Icons.settings_outlined,
-                      color: Colors.white,
+                      color: MusicPlayColors.inkDeep,
                       size: 25,
                     ),
                   ),
@@ -82,42 +82,63 @@ class ProfileScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Container(
-                          width: 96,
-                          height: 96,
-                          padding: const EdgeInsets.all(3),
+                          width: 98,
+                          height: 98,
+                          padding: const EdgeInsets.all(3.5),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: const LinearGradient(
                               colors: [
-                                MusicPlayColors.electricViolet,
-                                MusicPlayColors.neonPurple,
+                                MusicPlayColors.orchidGlow,
+                                MusicPlayColors.royalViolet,
                               ],
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: MusicPlayColors.neonPurple.withValues(
-                                  alpha: 0.55,
+                                color: MusicPlayColors.royalViolet.withValues(
+                                  alpha: 0.30,
                                 ),
-                                blurRadius: 22,
+                                blurRadius: 18,
+                                offset: const Offset(0, 6),
                               ),
                             ],
                           ),
-                          child: ClipOval(
-                            child: Image.asset(
-                              'assets/images/anime_hero.png',
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  const ColoredBox(
-                                    color: MusicPlayColors.surfaceElevated,
-                                    child: Icon(Icons.person_rounded, size: 44),
-                                  ),
+                          child: Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: ClipOval(
+                              child: Image.asset(
+                                'assets/images/anime_light_bg.png',
+                                fit: BoxFit.cover,
+                                alignment: const Alignment(0, -0.15),
+                                errorBuilder: (context, error, stackTrace) =>
+                                    const ColoredBox(
+                                      color: MusicPlayColors.lavenderTint,
+                                      child: Icon(
+                                        Icons.person_rounded,
+                                        size: 44,
+                                      ),
+                                    ),
+                              ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: MusicPlayColors.canvasWhite.withValues(
+                                alpha: 0.78,
+                              ),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
@@ -130,6 +151,7 @@ class ProfileScreen extends StatelessWidget {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
+                                          color: MusicPlayColors.inkDeep,
                                           fontSize: 21,
                                           fontWeight: FontWeight.w800,
                                           letterSpacing: -0.4,
@@ -140,7 +162,7 @@ class ProfileScreen extends StatelessWidget {
                                     const Icon(
                                       Icons.edit_outlined,
                                       size: 15,
-                                      color: MusicPlayColors.textMuted,
+                                      color: MusicPlayColors.inkMuted,
                                     ),
                                   ],
                                 ),
@@ -150,23 +172,25 @@ class ProfileScreen extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    color: MusicPlayColors.textMuted,
+                                    color: MusicPlayColors.inkMuted,
                                     fontSize: 13,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                                 const SizedBox(height: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
+                                    horizontal: 11,
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: MusicPlayColors.surfaceElevated,
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: Border.all(
-                                      color: MusicPlayColors.electricViolet
-                                          .withValues(alpha: 0.35),
+                                    gradient: const LinearGradient(
+                                      colors: [
+                                        Color(0xFF9142FF),
+                                        MusicPlayColors.royalViolet,
+                                      ],
                                     ),
+                                    borderRadius: BorderRadius.circular(999),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -174,7 +198,7 @@ class ProfileScreen extends StatelessWidget {
                                       const Icon(
                                         Icons.workspace_premium_rounded,
                                         size: 14,
-                                        color: Color(0xFFFFC857),
+                                        color: Color(0xFFFFD166),
                                       ),
                                       const SizedBox(width: 5),
                                       Text(
@@ -200,130 +224,122 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          // 3-column Stats Card
+          // 3 Separate White Stat Cards side-by-side (matching MusicPlay_ Interface branca)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
-              decoration: BoxDecoration(
-                color: MusicPlayColors.surfaceDark,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: MusicPlayColors.electricViolet.withValues(alpha: 0.16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.music_note_rounded,
+                    value: '${controller.tracks.length}',
+                    label: 'Músicas',
+                  ),
                 ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _StatColumn(
-                      icon: Icons.music_note_rounded,
-                      value: '${controller.tracks.length}',
-                      label: 'Músicas',
-                    ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.playlist_play_rounded,
+                    value: '${controller.catalog.playlists.length}',
+                    label: 'Playlists',
                   ),
-                  Container(
-                    width: 1,
-                    height: 44,
-                    color: Colors.white.withValues(alpha: 0.08),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _StatCard(
+                    icon: Icons.access_time_rounded,
+                    value: controller.formattedListeningTime,
+                    label: 'Ouvidas',
                   ),
-                  Expanded(
-                    child: _StatColumn(
-                      icon: Icons.playlist_play_rounded,
-                      value: '${controller.catalog.playlists.length}',
-                      label: 'Playlists',
-                    ),
-                  ),
-                  Container(
-                    width: 1,
-                    height: 44,
-                    color: Colors.white.withValues(alpha: 0.08),
-                  ),
-                  Expanded(
-                    child: _StatColumn(
-                      icon: Icons.access_time_rounded,
-                      value: controller.formattedListeningTime,
-                      label: 'Ouvidas',
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 18),
-          // 7-item Menu List Card matching Image 2 Screen 4
+          // 7-item White Menu Card
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Material(
-              color: MusicPlayColors.surfaceDark,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
-                side: BorderSide(
-                  color: MusicPlayColors.electricViolet.withValues(alpha: 0.16),
-                ),
+                boxShadow: MusicPlayTheme.softCardShadow(opacity: 0.08),
               ),
-              child: Column(
-                children: [
-                  _ProfileMenuTile(
-                    icon: Icons.album_rounded,
-                    label: 'Minha Biblioteca',
-                    onTap: () => _open(
-                      context,
-                      LibraryScreen(controller: controller, standalone: true),
+              child: Material(
+                color: MusicPlayColors.surfaceWhite,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                  side: const BorderSide(color: MusicPlayColors.lavenderBorder),
+                ),
+                child: Column(
+                  children: [
+                    _ProfileMenuTile(
+                      icon: Icons.album_rounded,
+                      label: 'Minha Biblioteca',
+                      onTap: () => _open(
+                        context,
+                        LibraryScreen(controller: controller, standalone: true),
+                      ),
                     ),
-                  ),
-                  const _MenuDivider(),
-                  _ProfileMenuTile(
-                    icon: Icons.queue_music_rounded,
-                    label: 'Playlists',
-                    onTap: () => _open(
-                      context,
-                      PlaylistsScreen(controller: controller, standalone: true),
+                    const _MenuDivider(),
+                    _ProfileMenuTile(
+                      icon: Icons.queue_music_rounded,
+                      label: 'Playlists',
+                      onTap: () => _open(
+                        context,
+                        PlaylistsScreen(
+                          controller: controller,
+                          standalone: true,
+                        ),
+                      ),
                     ),
-                  ),
-                  const _MenuDivider(),
-                  _ProfileMenuTile(
-                    icon: Icons.favorite_rounded,
-                    label: 'Favoritos',
-                    onTap: () => _open(
-                      context,
-                      FavoritesScreen(controller: controller),
+                    const _MenuDivider(),
+                    _ProfileMenuTile(
+                      icon: Icons.favorite_rounded,
+                      label: 'Favoritos',
+                      onTap: () => _open(
+                        context,
+                        FavoritesScreen(controller: controller),
+                      ),
                     ),
-                  ),
-                  const _MenuDivider(),
-                  _ProfileMenuTile(
-                    icon: Icons.access_time_filled_rounded,
-                    label: 'Histórico',
-                    onTap: () => _open(
-                      context,
-                      HistoryScreen(controller: controller),
+                    const _MenuDivider(),
+                    _ProfileMenuTile(
+                      icon: Icons.access_time_filled_rounded,
+                      label: 'Histórico',
+                      onTap: () => _open(
+                        context,
+                        HistoryScreen(controller: controller),
+                      ),
                     ),
-                  ),
-                  const _MenuDivider(),
-                  _ProfileMenuTile(
-                    icon: Icons.settings_rounded,
-                    label: 'Configurações',
-                    onTap: () => _open(
-                      context,
-                      SettingsScreen(controller: controller, standalone: true),
+                    const _MenuDivider(),
+                    _ProfileMenuTile(
+                      icon: Icons.settings_rounded,
+                      label: 'Configurações',
+                      onTap: () => _open(
+                        context,
+                        SettingsScreen(
+                          controller: controller,
+                          standalone: true,
+                        ),
+                      ),
                     ),
-                  ),
-                  const _MenuDivider(),
-                  _ProfileMenuTile(
-                    icon: Icons.help_rounded,
-                    label: 'Ajuda e Suporte',
-                    onTap: () => _open(
-                      context,
-                      HelpSupportScreen(controller: controller),
+                    const _MenuDivider(),
+                    _ProfileMenuTile(
+                      icon: Icons.help_rounded,
+                      label: 'Ajuda e Suporte',
+                      onTap: () => _open(
+                        context,
+                        HelpSupportScreen(controller: controller),
+                      ),
                     ),
-                  ),
-                  const _MenuDivider(),
-                  _ProfileMenuTile(
-                    icon: Icons.logout_rounded,
-                    label: 'Sair',
-                    onTap: () => _confirmExit(context),
-                  ),
-                ],
+                    const _MenuDivider(),
+                    _ProfileMenuTile(
+                      icon: Icons.logout_rounded,
+                      label: 'Sair',
+                      onTap: () => _confirmExit(context),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -378,8 +394,8 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-class _StatColumn extends StatelessWidget {
-  const _StatColumn({
+class _StatCard extends StatelessWidget {
+  const _StatCard({
     required this.icon,
     required this.value,
     required this.label,
@@ -390,28 +406,38 @@ class _StatColumn extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Icon(icon, size: 20, color: MusicPlayColors.electricViolet),
-      const SizedBox(height: 6),
-      Text(
-        value,
-        style: const TextStyle(
-          fontSize: 17,
-          fontWeight: FontWeight.w800,
-          color: Colors.white,
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+    decoration: BoxDecoration(
+      color: MusicPlayColors.surfaceWhite,
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: MusicPlayColors.lavenderBorder),
+      boxShadow: MusicPlayTheme.softCardShadow(opacity: 0.06),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 21, color: MusicPlayColors.royalViolet),
+        const SizedBox(height: 6),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+            color: MusicPlayColors.inkDeep,
+          ),
         ),
-      ),
-      const SizedBox(height: 2),
-      Text(
-        label,
-        style: const TextStyle(
-          fontSize: 12,
-          color: MusicPlayColors.textMuted,
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            color: MusicPlayColors.inkMuted,
+            fontWeight: FontWeight.w500,
+          ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 }
 
@@ -430,14 +456,26 @@ class _ProfileMenuTile extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
     onTap: onTap,
     contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
-    leading: Icon(icon, color: MusicPlayColors.electricViolet, size: 22),
+    leading: Container(
+      width: 34,
+      height: 34,
+      decoration: BoxDecoration(
+        color: MusicPlayColors.lavenderTint,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(icon, color: MusicPlayColors.royalViolet, size: 19),
+    ),
     title: Text(
       label,
-      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+      style: const TextStyle(
+        color: MusicPlayColors.inkDeep,
+        fontWeight: FontWeight.w600,
+        fontSize: 15,
+      ),
     ),
     trailing: const Icon(
       Icons.chevron_right_rounded,
-      color: MusicPlayColors.textMuted,
+      color: MusicPlayColors.inkMuted,
     ),
   );
 }
@@ -446,10 +484,10 @@ class _MenuDivider extends StatelessWidget {
   const _MenuDivider();
 
   @override
-  Widget build(BuildContext context) => Divider(
+  Widget build(BuildContext context) => const Divider(
     height: 1,
-    indent: 52,
+    indent: 64,
     endIndent: 16,
-    color: Colors.white.withValues(alpha: 0.06),
+    color: Color(0xFFF1ECFA),
   );
 }

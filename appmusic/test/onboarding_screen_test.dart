@@ -10,7 +10,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: MusicPlayTheme.dark(),
+        theme: MusicPlayTheme.white(),
         home: const MusicPlaySplashScreen(),
       ),
     );
@@ -26,7 +26,7 @@ void main() {
     var finished = false;
     await tester.pumpWidget(
       MaterialApp(
-        theme: MusicPlayTheme.dark(),
+        theme: MusicPlayTheme.white(),
         home: OnboardingScreen(onFinish: () => finished = true),
       ),
     );

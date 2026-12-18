@@ -108,7 +108,7 @@ class _MusicPlayShellAppState extends State<MusicPlayShellApp> {
     title: 'MusicPlay',
     scaffoldMessengerKey: _messengerKey,
     debugShowCheckedModeBanner: false,
-    theme: MusicPlayTheme.dark(),
+    theme: MusicPlayTheme.white(),
     home: ListenableBuilder(
       listenable: widget.controller,
       builder: (context, _) {
@@ -157,29 +157,36 @@ class _HomeShellState extends State<_HomeShell> {
     ];
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            if (widget.controller.errorMessage != null)
-              MaterialBanner(
-                backgroundColor: MusicPlayColors.surfaceElevated,
-                content: Text(widget.controller.errorMessage!),
-                leading: const Icon(
-                  Icons.error_outline_rounded,
-                  color: MusicPlayColors.electricViolet,
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: widget.controller.clearError,
-                    child: const Text('Fechar'),
+      backgroundColor: MusicPlayColors.canvasWhite,
+      body: MusicPlayAppBackground(
+        imageOpacity: 0.08,
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              if (widget.controller.errorMessage != null)
+                MaterialBanner(
+                  backgroundColor: MusicPlayColors.lavenderTint,
+                  content: Text(
+                    widget.controller.errorMessage!,
+                    style: const TextStyle(color: MusicPlayColors.inkDeep),
                   ),
-                ],
+                  leading: const Icon(
+                    Icons.error_outline_rounded,
+                    color: MusicPlayColors.royalViolet,
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: widget.controller.clearError,
+                      child: const Text('Fechar'),
+                    ),
+                  ],
+                ),
+              Expanded(
+                child: IndexedStack(index: _tabIndex, children: pages),
               ),
-            Expanded(
-              child: IndexedStack(index: _tabIndex, children: pages),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: Column(
@@ -215,12 +222,18 @@ class _MusicPlayBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: MusicPlayColors.surfaceDark,
-      border: Border(
-        top: BorderSide(
-          color: MusicPlayColors.electricViolet.withValues(alpha: 0.16),
-        ),
+      color: MusicPlayColors.surfaceWhite,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      border: const Border(
+        top: BorderSide(color: MusicPlayColors.lavenderBorder),
       ),
+      boxShadow: [
+        BoxShadow(
+          color: MusicPlayColors.royalViolet.withValues(alpha: 0.08),
+          blurRadius: 20,
+          offset: const Offset(0, -4),
+        ),
+      ],
     ),
     child: SafeArea(
       top: false,
@@ -231,6 +244,7 @@ class _MusicPlayBottomBar extends StatelessWidget {
             for (var i = 0; i < _items.length; i++)
               Expanded(
                 child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
                   onTap: () => onSelected(i),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -239,18 +253,8 @@ class _MusicPlayBottomBar extends StatelessWidget {
                         selectedIndex == i ? _items[i].$2 : _items[i].$1,
                         size: 24,
                         color: selectedIndex == i
-                            ? MusicPlayColors.electricViolet
-                            : MusicPlayColors.textMuted,
-                        shadows: selectedIndex == i
-                            ? [
-                                Shadow(
-                                  color: MusicPlayColors.neonPurple.withValues(
-                                    alpha: 0.85,
-                                  ),
-                                  blurRadius: 14,
-                                ),
-                              ]
-                            : null,
+                            ? MusicPlayColors.royalViolet
+                            : MusicPlayColors.inkDeep,
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -261,8 +265,8 @@ class _MusicPlayBottomBar extends StatelessWidget {
                               ? FontWeight.w700
                               : FontWeight.w500,
                           color: selectedIndex == i
-                              ? MusicPlayColors.electricViolet
-                              : MusicPlayColors.textMuted,
+                              ? MusicPlayColors.royalViolet
+                              : MusicPlayColors.inkDeep,
                         ),
                       ),
                     ],
@@ -300,18 +304,10 @@ class _MiniPlayer extends StatelessWidget {
       return Container(
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
         decoration: BoxDecoration(
-          color: MusicPlayColors.surfaceElevated,
+          color: MusicPlayColors.surfaceWhite,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: MusicPlayColors.electricViolet.withValues(alpha: 0.28),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.45),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          border: Border.all(color: MusicPlayColors.lavenderBorder),
+          boxShadow: MusicPlayTheme.softCardShadow(opacity: 0.12),
         ),
         child: Material(
           color: Colors.transparent,
@@ -337,6 +333,7 @@ class _MiniPlayer extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
+                            color: MusicPlayColors.inkDeep,
                             fontWeight: FontWeight.w700,
                             fontSize: 14,
                           ),
@@ -346,7 +343,7 @@ class _MiniPlayer extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: MusicPlayColors.textMuted,
+                            color: MusicPlayColors.inkMuted,
                             fontSize: 12,
                           ),
                         ),
@@ -359,7 +356,10 @@ class _MiniPlayer extends StatelessWidget {
                       controller,
                       controller.audioHandler.skipToPrevious(),
                     ),
-                    icon: const Icon(Icons.skip_previous_rounded),
+                    icon: const Icon(
+                      Icons.skip_previous_rounded,
+                      color: MusicPlayColors.inkDeep,
+                    ),
                   ),
                   StreamBuilder<PlaybackState>(
                     stream: controller.audioHandler.playbackState,
@@ -372,8 +372,8 @@ class _MiniPlayer extends StatelessWidget {
                           isPlaying
                               ? Icons.pause_circle_filled_rounded
                               : Icons.play_circle_fill_rounded,
-                          size: 30,
-                          color: MusicPlayColors.electricViolet,
+                          size: 32,
+                          color: MusicPlayColors.royalViolet,
                         ),
                       );
                     },
@@ -384,7 +384,10 @@ class _MiniPlayer extends StatelessWidget {
                       controller,
                       controller.audioHandler.skipToNext(),
                     ),
-                    icon: const Icon(Icons.skip_next_rounded),
+                    icon: const Icon(
+                      Icons.skip_next_rounded,
+                      color: MusicPlayColors.inkDeep,
+                    ),
                   ),
                 ],
               ),

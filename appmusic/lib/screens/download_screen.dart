@@ -38,6 +38,7 @@ class DownloadScreen extends StatelessWidget {
                   child: Text(
                     'Downloads',
                     style: TextStyle(
+                      color: MusicPlayColors.inkDeep,
                       fontSize: 25,
                       fontWeight: FontWeight.w800,
                       letterSpacing: -0.5,
@@ -54,11 +55,15 @@ class DownloadScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  icon: const Icon(Icons.settings_outlined, size: 25),
+                  icon: const Icon(
+                    Icons.settings_outlined,
+                    size: 25,
+                    color: MusicPlayColors.inkDeep,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 18),
             _OfflineHeroCard(
               onOpenDownloader: () => _openDownloaderSheet(context),
             ),
@@ -90,32 +95,48 @@ class DownloadScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: MusicPlayColors.surfaceDark,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: MusicPlayColors.electricViolet.withValues(
-                      alpha: 0.16,
-                    ),
-                  ),
+                  color: MusicPlayColors.surfaceWhite,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: MusicPlayColors.lavenderBorder),
+                  boxShadow: MusicPlayTheme.softCardShadow(),
                 ),
                 child: const Text(
                   'Nenhuma música baixada ainda. Toque em "Baixar Músicas" acima ou pesquise na aba Busca.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: MusicPlayColors.textMuted),
+                  style: TextStyle(color: MusicPlayColors.inkMuted),
                 ),
               )
             else
-              for (final track in downloadedTracks)
-                TrackTile(
-                  controller: controller,
-                  track: track,
-                  showDownloadedBadge: true,
-                  compactPadding: true,
-                  onPlay: () => controller.playTrack(
-                    track,
-                    fromQueue: downloadedTracks,
-                  ),
+              Material(
+                color: MusicPlayColors.surfaceWhite,
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(22),
+                  side: const BorderSide(color: MusicPlayColors.lavenderBorder),
                 ),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < downloadedTracks.length; i++) ...[
+                      if (i > 0)
+                        const Divider(
+                          height: 1,
+                          indent: 76,
+                          endIndent: 16,
+                          color: Color(0xFFF1ECFA),
+                        ),
+                      TrackTile(
+                        controller: controller,
+                        track: downloadedTracks[i],
+                        showDownloadedBadge: true,
+                        onPlay: () => controller.playTrack(
+                          downloadedTracks[i],
+                          fromQueue: downloadedTracks,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
           ],
         );
       },
@@ -174,40 +195,43 @@ class _OfflineHeroCard extends StatelessWidget {
         GestureDetector(
           onTap: onOpenDownloader,
           child: Container(
-            width: 126,
-            height: 126,
+            width: 144,
+            height: 144,
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  MusicPlayColors.neonPurple.withValues(alpha: 0.25),
-                  MusicPlayColors.voidBlack,
-                ],
-              ),
-              border: Border.all(
-                color: MusicPlayColors.electricViolet,
-                width: 2.6,
-              ),
+              color: MusicPlayColors.lavenderTint.withValues(alpha: 0.72),
               boxShadow: [
                 BoxShadow(
-                  color: MusicPlayColors.neonPurple.withValues(alpha: 0.46),
-                  blurRadius: 36,
-                  spreadRadius: 3,
+                  color: MusicPlayColors.royalViolet.withValues(alpha: 0.16),
+                  blurRadius: 34,
+                  spreadRadius: 2,
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.download_rounded,
-              size: 56,
-              color: MusicPlayColors.electricViolet,
+            child: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: MusicPlayColors.surfaceWhite,
+                border: Border.all(
+                  color: const Color(0xFFD9C7FF),
+                  width: 2.2,
+                ),
+              ),
+              child: const Icon(
+                Icons.download_rounded,
+                size: 56,
+                color: MusicPlayColors.royalViolet,
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
         const Text(
           'Suas músicas offline',
           textAlign: TextAlign.center,
           style: TextStyle(
+            color: MusicPlayColors.inkDeep,
             fontSize: 21,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.4,
@@ -218,7 +242,7 @@ class _OfflineHeroCard extends StatelessWidget {
           'Baixe suas músicas favoritas\npara ouvir sem internet.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: MusicPlayColors.textMuted,
+            color: MusicPlayColors.inkMuted,
             fontSize: 13.5,
             height: 1.4,
           ),
@@ -363,12 +387,16 @@ class _DownloaderBottomSheetState extends State<_DownloaderBottomSheet> {
         children: [
           const Text(
             'Baixar música por link',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              color: MusicPlayColors.inkDeep,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           const SizedBox(height: 6),
           const Text(
             'Cole o link ou ID do YouTube (ou link direto de áudio) para salvar com capa automática.',
-            style: TextStyle(color: MusicPlayColors.textMuted, fontSize: 13),
+            style: TextStyle(color: MusicPlayColors.inkMuted, fontSize: 13),
           ),
           const SizedBox(height: 16),
           TextField(
@@ -408,7 +436,7 @@ class _DownloaderBottomSheetState extends State<_DownloaderBottomSheet> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: MusicPlayColors.surfaceElevated,
+                color: MusicPlayColors.lavenderTint,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(
@@ -443,7 +471,10 @@ class _DownloaderBottomSheetState extends State<_DownloaderBottomSheet> {
                           _preview!.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: const TextStyle(
+                            color: MusicPlayColors.inkDeep,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         if (_preview!.artist != null)
                           Text(
@@ -451,7 +482,7 @@ class _DownloaderBottomSheetState extends State<_DownloaderBottomSheet> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: MusicPlayColors.textMuted,
+                              color: MusicPlayColors.inkMuted,
                               fontSize: 13,
                             ),
                           ),
@@ -561,18 +592,18 @@ class _ActiveDownloadCard extends StatelessWidget {
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
                                 const ColoredBox(
-                                  color: MusicPlayColors.surfaceElevated,
+                                  color: MusicPlayColors.lavenderTint,
                                   child: Icon(
                                     Icons.music_note_rounded,
-                                    color: MusicPlayColors.electricViolet,
+                                    color: MusicPlayColors.royalViolet,
                                   ),
                                 ),
                           )
                         : const ColoredBox(
-                            color: MusicPlayColors.surfaceElevated,
+                            color: MusicPlayColors.lavenderTint,
                             child: Icon(
                               Icons.music_note_rounded,
-                              color: MusicPlayColors.electricViolet,
+                              color: MusicPlayColors.royalViolet,
                             ),
                           ),
                   ),
@@ -586,12 +617,15 @@ class _ActiveDownloadCard extends StatelessWidget {
                         job.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          color: MusicPlayColors.inkDeep,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       Text(
                         statusLabel,
                         style: const TextStyle(
-                          color: MusicPlayColors.textMuted,
+                          color: MusicPlayColors.inkMuted,
                           fontSize: 12.5,
                         ),
                       ),
@@ -626,8 +660,8 @@ class _ActiveDownloadCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: job.progress > 0 ? job.progress : null,
                   minHeight: 5,
-                  color: MusicPlayColors.electricViolet,
-                  backgroundColor: MusicPlayColors.surfaceElevated,
+                  color: MusicPlayColors.royalViolet,
+                  backgroundColor: MusicPlayColors.lavenderTint,
                 ),
               ),
             ],

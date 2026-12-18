@@ -46,7 +46,7 @@ class TrackTile extends StatelessWidget {
                   height: 26,
                   margin: const EdgeInsets.only(right: 4),
                   decoration: const BoxDecoration(
-                    color: MusicPlayColors.neonPurple,
+                    color: MusicPlayColors.royalViolet,
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -59,7 +59,7 @@ class TrackTile extends StatelessWidget {
                 tooltip: 'Mais opções',
                 icon: const Icon(
                   Icons.more_vert_rounded,
-                  color: MusicPlayColors.textMuted,
+                  color: MusicPlayColors.inkDeep,
                 ),
                 onSelected: (action) => _handleAction(context, action),
                 itemBuilder: (context) => [
@@ -91,7 +91,7 @@ class TrackTile extends StatelessWidget {
                             ? Icons.favorite_rounded
                             : Icons.favorite_border_rounded,
                         color: isFavorite
-                            ? MusicPlayColors.electricViolet
+                            ? MusicPlayColors.royalViolet
                             : null,
                       ),
                       title: Text(
@@ -140,7 +140,7 @@ class TrackTile extends StatelessWidget {
       leading: selectionMode
           ? Checkbox(
               value: isSelected,
-              activeColor: MusicPlayColors.neonPurple,
+              activeColor: MusicPlayColors.royalViolet,
               onChanged: (_) => onToggleSelected?.call(),
             )
           : ArtworkTile(track: track, size: 52, borderRadius: 14),
@@ -148,7 +148,11 @@ class TrackTile extends StatelessWidget {
         track.title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+        style: const TextStyle(
+          color: MusicPlayColors.inkDeep,
+          fontWeight: FontWeight.w700,
+          fontSize: 15,
+        ),
       ),
       subtitle: Text(
         subtitleOverride ??
@@ -158,7 +162,7 @@ class TrackTile extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(
-          color: MusicPlayColors.textMuted,
+          color: MusicPlayColors.inkMuted,
           fontSize: 13,
         ),
       ),
@@ -242,7 +246,7 @@ class TrackTile extends StatelessWidget {
                         ? Icons.check_circle_rounded
                         : Icons.queue_music_rounded,
                     size: 20,
-                    color: MusicPlayColors.electricViolet,
+                    color: MusicPlayColors.royalViolet,
                   ),
                   const SizedBox(width: 12),
                   Expanded(child: Text(name)),
@@ -257,7 +261,7 @@ class TrackTile extends StatelessWidget {
                 Icon(
                   Icons.add_circle_outline_rounded,
                   size: 20,
-                  color: MusicPlayColors.electricViolet,
+                  color: MusicPlayColors.royalViolet,
                 ),
                 SizedBox(width: 12),
                 Text('Criar nova playlist'),

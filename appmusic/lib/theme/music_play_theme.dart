@@ -1,124 +1,146 @@
 import 'package:flutter/material.dart';
 
 abstract final class MusicPlayColors {
-  static const Color voidBlack = Color(0xFF07050C);
-  static const Color surfaceDark = Color(0xFF130F1E);
-  static const Color surfaceElevated = Color(0xFF1C152E);
-  static const Color surfaceBorder = Color(0xFF2E214C);
-  static const Color neonPurple = Color(0xFF8B2CF5);
-  static const Color neonPurpleDeep = Color(0xFF6918C9);
-  static const Color electricViolet = Color(0xFFB565FF);
-  static const Color textPrimary = Color(0xFFF8F7FC);
-  static const Color textMuted = Color(0xFF9E96B0);
-  static const Color successPurple = Color(0xFF9B4DFF);
+  static const Color canvasWhite = Color(0xFFFAF9FE);
+  static const Color surfaceWhite = Color(0xFFFFFFFF);
+  static const Color lavenderTint = Color(0xFFF0EBFE);
+  static const Color lavenderSoft = Color(0xFFF6F3FF);
+  static const Color lavenderBorder = Color(0xFFE5DCFB);
+  static const Color royalViolet = Color(0xFF7A2CF6);
+  static const Color royalVioletDeep = Color(0xFF5D15D6);
+  static const Color orchidGlow = Color(0xFFA25BFF);
+  static const Color inkDeep = Color(0xFF17112B);
+  static const Color inkMuted = Color(0xFF655C7C);
+  static const Color deepCoverBg = Color(0xFF231044);
 }
 
 abstract final class MusicPlayTheme {
-  static final ThemeData _darkInstance = _buildDark();
-  static final ThemeData _lightInstance = _buildLight();
+  static final ThemeData _whiteInstance = _buildWhite();
 
-  static ThemeData dark() => _darkInstance;
-  static ThemeData light() => _lightInstance;
+  /// Tema único Branco & Violeta do MusicPlay (sem tema escuro).
+  static ThemeData white() => _whiteInstance;
 
-  static ThemeData _buildDark() {
+  static List<BoxShadow> softCardShadow({double opacity = 0.08}) => [
+    BoxShadow(
+      color: MusicPlayColors.royalViolet.withValues(alpha: opacity),
+      blurRadius: 24,
+      offset: const Offset(0, 8),
+    ),
+  ];
+
+  static ThemeData _buildWhite() {
     final baseScheme = ColorScheme.fromSeed(
-      seedColor: MusicPlayColors.neonPurple,
-      brightness: Brightness.dark,
+      seedColor: MusicPlayColors.royalViolet,
+      brightness: Brightness.light,
     );
     final colorScheme = baseScheme.copyWith(
-      primary: MusicPlayColors.neonPurple,
+      primary: MusicPlayColors.royalViolet,
       onPrimary: Colors.white,
-      secondary: MusicPlayColors.electricViolet,
-      surface: MusicPlayColors.surfaceDark,
-      surfaceContainerHighest: MusicPlayColors.surfaceElevated,
-      onSurface: MusicPlayColors.textPrimary,
-      onSurfaceVariant: MusicPlayColors.textMuted,
-      outlineVariant: MusicPlayColors.surfaceBorder,
+      secondary: MusicPlayColors.orchidGlow,
+      surface: MusicPlayColors.surfaceWhite,
+      surfaceContainerHighest: MusicPlayColors.lavenderTint,
+      onSurface: MusicPlayColors.inkDeep,
+      onSurfaceVariant: MusicPlayColors.inkMuted,
+      outlineVariant: MusicPlayColors.lavenderBorder,
     );
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: MusicPlayColors.voidBlack,
+      scaffoldBackgroundColor: MusicPlayColors.canvasWhite,
+      iconTheme: const IconThemeData(color: MusicPlayColors.inkDeep),
       appBarTheme: const AppBarTheme(
         centerTitle: false,
         backgroundColor: Colors.transparent,
-        foregroundColor: MusicPlayColors.textPrimary,
+        foregroundColor: MusicPlayColors.inkDeep,
+        iconTheme: IconThemeData(color: MusicPlayColors.inkDeep),
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: TextStyle(
-          color: MusicPlayColors.textPrimary,
+          color: MusicPlayColors.inkDeep,
           fontSize: 22,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.4,
         ),
       ),
       cardTheme: CardThemeData(
-        color: MusicPlayColors.surfaceDark,
+        color: MusicPlayColors.surfaceWhite,
         elevation: 0,
         margin: const EdgeInsets.symmetric(vertical: 5),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: MusicPlayColors.electricViolet.withValues(alpha: 0.14),
-          ),
+          side: const BorderSide(color: MusicPlayColors.lavenderBorder),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: MusicPlayColors.surfaceDark,
+        backgroundColor: MusicPlayColors.surfaceWhite,
+        titleTextStyle: const TextStyle(
+          color: MusicPlayColors.inkDeep,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+        ),
+        contentTextStyle: const TextStyle(
+          color: MusicPlayColors.inkMuted,
+          fontSize: 14.5,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
-          side: BorderSide(
-            color: MusicPlayColors.electricViolet.withValues(alpha: 0.24),
-          ),
+          side: const BorderSide(color: MusicPlayColors.lavenderBorder),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: MusicPlayColors.surfaceWhite,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: MusicPlayColors.lavenderBorder),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: MusicPlayColors.surfaceDark,
-        modalBackgroundColor: MusicPlayColors.surfaceDark,
+        backgroundColor: MusicPlayColors.surfaceWhite,
+        modalBackgroundColor: MusicPlayColors.surfaceWhite,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: MusicPlayColors.surfaceElevated,
-        hintStyle: const TextStyle(color: MusicPlayColors.textMuted),
-        labelStyle: const TextStyle(color: MusicPlayColors.textMuted),
+        fillColor: MusicPlayColors.lavenderTint,
+        hintStyle: const TextStyle(color: MusicPlayColors.inkMuted),
+        labelStyle: const TextStyle(color: MusicPlayColors.inkMuted),
+        prefixIconColor: MusicPlayColors.inkDeep,
+        suffixIconColor: MusicPlayColors.inkMuted,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 18,
           vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(
-            color: MusicPlayColors.electricViolet.withValues(alpha: 0.16),
-          ),
+          borderRadius: BorderRadius.circular(22),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(
-            color: MusicPlayColors.electricViolet.withValues(alpha: 0.16),
-          ),
+          borderRadius: BorderRadius.circular(22),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(22),
           borderSide: const BorderSide(
-            color: MusicPlayColors.electricViolet,
-            width: 1.4,
+            color: MusicPlayColors.royalViolet,
+            width: 1.5,
           ),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: MusicPlayColors.surfaceElevated,
-        contentTextStyle: const TextStyle(color: MusicPlayColors.textPrimary),
+        backgroundColor: MusicPlayColors.inkDeep,
+        contentTextStyle: const TextStyle(color: Colors.white),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: MusicPlayColors.neonPurple,
+          backgroundColor: MusicPlayColors.royalViolet,
           foregroundColor: Colors.white,
           textStyle: const TextStyle(
             fontWeight: FontWeight.w700,
@@ -130,38 +152,81 @@ abstract final class MusicPlayTheme {
       ),
     );
   }
+}
 
-  static ThemeData _buildLight() {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: MusicPlayColors.neonPurple,
-      brightness: Brightness.light,
-      primary: MusicPlayColors.neonPurple,
-      surface: const Color(0xFFF6F2FC),
-    );
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.light,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: const Color(0xFFFAF8FF),
-      appBarTheme: const AppBarTheme(
-        centerTitle: false,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
-      cardTheme: CardThemeData(
-        color: Colors.white,
-        elevation: 0,
-        margin: const EdgeInsets.symmetric(vertical: 5),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(
-            color: MusicPlayColors.neonPurple.withValues(alpha: 0.12),
+/// Fundo branco com ondas lavanda suaves e marca-d'água atmosférica
+/// da arte `Retrato Anime Neon de Música Roxa`.
+class MusicPlayAppBackground extends StatelessWidget {
+  const MusicPlayAppBackground({
+    required this.child,
+    this.imageOpacity = 0.08,
+    super.key,
+  });
+
+  final Widget child;
+  final double imageOpacity;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: MusicPlayColors.canvasWhite,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        // Onda lavanda superior suave
+        Positioned(
+          top: -90,
+          right: -70,
+          child: Container(
+            width: 280,
+            height: 240,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  MusicPlayColors.orchidGlow.withValues(alpha: 0.20),
+                  MusicPlayColors.canvasWhite.withValues(alpha: 0.0),
+                ],
+              ),
+            ),
           ),
         ),
-      ),
-    );
-  }
+        // Onda lavanda inferior suave (igual ao rodapé das telas Downloads/Perfil)
+        Positioned(
+          bottom: -80,
+          right: -50,
+          left: 60,
+          child: Container(
+            height: 230,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(200),
+              gradient: LinearGradient(
+                colors: [
+                  MusicPlayColors.orchidGlow.withValues(alpha: 0.10),
+                  MusicPlayColors.royalViolet.withValues(alpha: 0.18),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+          ),
+        ),
+        // Retrato Anime Neon de Música Roxa integrado suavemente ao fundo branco
+        IgnorePointer(
+          child: Opacity(
+            opacity: imageOpacity,
+            child: Image.asset(
+              'assets/images/anime_light_bg.png',
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              errorBuilder: (context, error, stackTrace) =>
+                  const SizedBox.shrink(),
+            ),
+          ),
+        ),
+        Material(type: MaterialType.transparency, child: child),
+      ],
+    ),
+  );
 }
 
 class MusicPlayBrand extends StatelessWidget {
@@ -178,14 +243,13 @@ class MusicPlayBrand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final richBrand = Text.rich(
       TextSpan(
         children: [
           TextSpan(
             text: 'Music',
             style: TextStyle(
-              color: isDark ? MusicPlayColors.textPrimary : const Color(0xFF150E24),
+              color: MusicPlayColors.inkDeep,
               fontSize: fontSize,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.6,
@@ -194,9 +258,7 @@ class MusicPlayBrand extends StatelessWidget {
           TextSpan(
             text: 'Play',
             style: TextStyle(
-              color: isDark
-                  ? MusicPlayColors.electricViolet
-                  : MusicPlayColors.neonPurple,
+              color: MusicPlayColors.royalViolet,
               fontSize: fontSize,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.6,
@@ -218,21 +280,22 @@ class MusicPlayBrand extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
+            color: MusicPlayColors.lavenderTint,
             boxShadow: [
               BoxShadow(
-                color: MusicPlayColors.neonPurple.withValues(alpha: 0.45),
-                blurRadius: 24,
-                spreadRadius: 2,
+                color: MusicPlayColors.royalViolet.withValues(alpha: 0.24),
+                blurRadius: 22,
+                spreadRadius: 1,
               ),
             ],
           ),
           child: Icon(
             Icons.graphic_eq_rounded,
-            size: fontSize * 1.45,
-            color: MusicPlayColors.electricViolet,
+            size: fontSize * 1.35,
+            color: MusicPlayColors.royalViolet,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
         richBrand,
       ],
     );
@@ -265,21 +328,21 @@ class NeonPillButton extends StatelessWidget {
         gradient: enabled
             ? const LinearGradient(
                 colors: [
-                  Color(0xFF9B3DFF),
-                  MusicPlayColors.neonPurple,
-                  MusicPlayColors.neonPurpleDeep,
+                  Color(0xFF9142FF),
+                  MusicPlayColors.royalViolet,
+                  MusicPlayColors.royalVioletDeep,
                 ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               )
             : null,
-        color: enabled ? null : MusicPlayColors.surfaceElevated,
+        color: enabled ? null : MusicPlayColors.lavenderTint,
         borderRadius: BorderRadius.circular(999),
         boxShadow: enabled
             ? [
                 BoxShadow(
-                  color: MusicPlayColors.neonPurple.withValues(alpha: 0.42),
-                  blurRadius: 20,
+                  color: MusicPlayColors.royalViolet.withValues(alpha: 0.34),
+                  blurRadius: 18,
                   offset: const Offset(0, 6),
                 ),
               ]
@@ -300,7 +363,11 @@ class NeonPillButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (leadingIcon != null) ...[
-                  Icon(leadingIcon, size: compact ? 18 : 20, color: Colors.white),
+                  Icon(
+                    leadingIcon,
+                    size: compact ? 18 : 20,
+                    color: enabled ? Colors.white : MusicPlayColors.inkMuted,
+                  ),
                   const SizedBox(width: 8),
                 ],
                 Flexible(
@@ -309,7 +376,7 @@ class NeonPillButton extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: enabled ? Colors.white : MusicPlayColors.textMuted,
+                      color: enabled ? Colors.white : MusicPlayColors.inkMuted,
                       fontSize: compact ? 13.5 : 15.5,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.1,
@@ -317,11 +384,11 @@ class NeonPillButton extends StatelessWidget {
                   ),
                 ),
                 if (trailingIcon != null) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Icon(
                     trailingIcon,
                     size: compact ? 17 : 19,
-                    color: Colors.white,
+                    color: enabled ? Colors.white : MusicPlayColors.inkMuted,
                   ),
                 ],
               ],
@@ -358,9 +425,10 @@ class SectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            style: const TextStyle(
+              color: MusicPlayColors.inkDeep,
               fontSize: 18,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
               letterSpacing: -0.3,
             ),
           ),
@@ -377,16 +445,16 @@ class SectionHeader extends StatelessWidget {
                   Text(
                     actionLabel!,
                     style: const TextStyle(
-                      color: MusicPlayColors.electricViolet,
+                      color: MusicPlayColors.royalViolet,
                       fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(width: 2),
                   const Icon(
                     Icons.chevron_right_rounded,
                     size: 16,
-                    color: MusicPlayColors.electricViolet,
+                    color: MusicPlayColors.royalViolet,
                   ),
                 ],
               ),

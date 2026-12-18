@@ -3,19 +3,35 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('MusicPlayTheme.dark uses deep void black and neon purple palette', () {
-    final theme = MusicPlayTheme.dark();
-    expect(theme.brightness, Brightness.dark);
-    expect(theme.scaffoldBackgroundColor, MusicPlayColors.voidBlack);
-    expect(theme.colorScheme.primary, MusicPlayColors.neonPurple);
+  test('MusicPlayTheme.white provides single crisp white and royal violet theme', () {
+    final theme = MusicPlayTheme.white();
+    expect(theme.brightness, Brightness.light);
+    expect(theme.scaffoldBackgroundColor, MusicPlayColors.canvasWhite);
+    expect(theme.colorScheme.primary, MusicPlayColors.royalViolet);
   });
 
-  testWidgets('MusicPlayBrand renders two-tone MusicPlay text and wave icon', (
+  testWidgets('MusicPlayAppBackground renders anime_light_bg backdrop and child', (
     tester,
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: MusicPlayTheme.dark(),
+        theme: MusicPlayTheme.white(),
+        home: const MusicPlayAppBackground(
+          child: Text('Conteúdo Branco'),
+        ),
+      ),
+    );
+
+    expect(find.text('Conteúdo Branco'), findsOneWidget);
+    expect(find.byType(Image), findsWidgets);
+  });
+
+  testWidgets('MusicPlayBrand renders deep ink Music + violet Play', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: MusicPlayTheme.white(),
         home: const Scaffold(
           body: MusicPlayBrand(fontSize: 28, showWaveIcon: true),
         ),
@@ -32,11 +48,11 @@ void main() {
     var tapped = false;
     await tester.pumpWidget(
       MaterialApp(
-        theme: MusicPlayTheme.dark(),
+        theme: MusicPlayTheme.white(),
         home: Scaffold(
           body: NeonPillButton(
-            label: 'Próximo',
-            trailingIcon: Icons.arrow_forward_rounded,
+            label: 'Ouvir agora',
+            trailingIcon: Icons.play_arrow_rounded,
             expanded: true,
             onPressed: () => tapped = true,
           ),
@@ -44,9 +60,9 @@ void main() {
       ),
     );
 
-    expect(find.text('Próximo'), findsOneWidget);
-    expect(find.byIcon(Icons.arrow_forward_rounded), findsOneWidget);
-    await tester.tap(find.text('Próximo'));
+    expect(find.text('Ouvir agora'), findsOneWidget);
+    expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+    await tester.tap(find.text('Ouvir agora'));
     expect(tapped, isTrue);
   });
 
@@ -56,7 +72,7 @@ void main() {
     var actionTapped = false;
     await tester.pumpWidget(
       MaterialApp(
-        theme: MusicPlayTheme.dark(),
+        theme: MusicPlayTheme.white(),
         home: Scaffold(
           body: SectionHeader(
             title: 'Playlists em destaque',

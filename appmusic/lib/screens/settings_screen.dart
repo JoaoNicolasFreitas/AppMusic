@@ -92,7 +92,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListTile(
               leading: const Icon(
                 Icons.person_outline_rounded,
-                color: MusicPlayColors.electricViolet,
+                color: MusicPlayColors.royalViolet,
               ),
               title: const Text('Editar perfil'),
               subtitle: Text(
@@ -105,21 +105,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const Card(
             child: ListTile(
               leading: Icon(
-                Icons.palette_outlined,
-                color: MusicPlayColors.electricViolet,
+                Icons.wb_sunny_outlined,
+                color: MusicPlayColors.royalViolet,
               ),
-              title: Text('Visual MusicPlay Neon Roxo'),
-              subtitle: Text('Tema escuro de alto contraste sempre ativo'),
+              title: Text('Visual MusicPlay Branco & Violeta'),
+              subtitle: Text('Tema branco limpo com arte Anime Neon ativo'),
             ),
           ),
           Card(
             child: ListTile(
               leading: const Icon(
                 Icons.auto_awesome_rounded,
-                color: MusicPlayColors.electricViolet,
+                color: MusicPlayColors.royalViolet,
               ),
               title: const Text('Rever apresentação inicial'),
-              subtitle: const Text('Exibir novamente as 3 telas de boas-vindas'),
+              subtitle: const Text(
+                'Exibir novamente as 3 telas de boas-vindas',
+              ),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () async {
                 await controller.reopenOnboarding();
@@ -135,7 +137,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListTile(
               leading: const Icon(
                 Icons.library_add_check_outlined,
-                color: MusicPlayColors.electricViolet,
+                color: MusicPlayColors.royalViolet,
               ),
               title: const Text('Atualizar biblioteca'),
               subtitle: const Text('Escanear músicas salvas neste dispositivo'),
@@ -152,7 +154,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListTile(
               leading: const Icon(
                 Icons.album_outlined,
-                color: MusicPlayColors.electricViolet,
+                color: MusicPlayColors.royalViolet,
               ),
               title: const Text('Recarregar capas das músicas'),
               subtitle: const Text(
@@ -176,7 +178,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListTile(
               leading: const Icon(
                 Icons.wifi_tethering_rounded,
-                color: MusicPlayColors.electricViolet,
+                color: MusicPlayColors.royalViolet,
               ),
               title: const Text('Servidor Python (yt-dlp)'),
               subtitle: Text(
@@ -193,7 +195,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: ListTile(
                 leading: const Icon(
                   Icons.folder_open_rounded,
-                  color: MusicPlayColors.electricViolet,
+                  color: MusicPlayColors.royalViolet,
                 ),
                 title: const Text('Permissão de áudio'),
                 subtitle: const Text(
@@ -208,9 +210,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListTile(
               leading: const Icon(
                 Icons.graphic_eq_rounded,
-                color: MusicPlayColors.electricViolet,
+                color: MusicPlayColors.royalViolet,
               ),
-              title: const Text('MusicPlay · AppMusic v0.3'),
+              title: const Text('MusicPlay · AppMusic v0.2'),
               subtitle: Text(
                 'Player offline & downloader · ${controller.tracks.length} músicas locais',
               ),
@@ -221,8 +223,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
       if (!widget.standalone) return list;
       return Scaffold(
+        backgroundColor: MusicPlayColors.canvasWhite,
         appBar: AppBar(title: const Text('Configurações')),
-        body: list,
+        body: MusicPlayAppBackground(imageOpacity: 0.08, child: list),
       );
     },
   );

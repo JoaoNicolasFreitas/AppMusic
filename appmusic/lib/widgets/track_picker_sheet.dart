@@ -91,7 +91,7 @@ class _TrackPickerSheetState extends State<_TrackPickerSheet> {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             fontSize: 13,
-                            color: MusicPlayColors.textMuted,
+                            color: MusicPlayColors.inkMuted,
                           ),
                         ),
                       ],
@@ -136,7 +136,7 @@ class _TrackPickerSheetState extends State<_TrackPickerSheet> {
                         padding: EdgeInsets.all(24),
                         child: Text(
                           'Nenhuma música disponível para adicionar.',
-                          style: TextStyle(color: MusicPlayColors.textMuted),
+                          style: TextStyle(color: MusicPlayColors.inkMuted),
                         ),
                       ),
                     )
@@ -164,17 +164,17 @@ class _TrackPickerSheetState extends State<_TrackPickerSheet> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: MusicPlayColors.textMuted,
+                              color: MusicPlayColors.inkMuted,
                             ),
                           ),
                           trailing: alreadyAdded
                               ? const Icon(
                                   Icons.check_circle_rounded,
-                                  color: MusicPlayColors.electricViolet,
+                                  color: MusicPlayColors.royalViolet,
                                 )
                               : Checkbox(
                                   value: selected,
-                                  activeColor: MusicPlayColors.neonPurple,
+                                  activeColor: MusicPlayColors.royalViolet,
                                   onChanged: (_) => _toggle(track.id),
                                 ),
                           onTap: alreadyAdded

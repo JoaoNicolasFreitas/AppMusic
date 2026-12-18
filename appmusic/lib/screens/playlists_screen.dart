@@ -24,9 +24,65 @@ class PlaylistsScreen extends StatelessWidget {
     listenable: controller,
     builder: (context, _) {
       final playlists = controller.catalog.playlists;
+      final body = playlists.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 78,
+                      height: 78,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: MusicPlayColors.lavenderTint,
+                      ),
+                      child: const Icon(
+                        Icons.queue_music_rounded,
+                        size: 38,
+                        color: MusicPlayColors.royalViolet,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Suas playlists começam aqui',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        color: MusicPlayColors.inkDeep,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Crie uma playlist personalizada e escolha suas músicas favoritas.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: MusicPlayColors.inkMuted),
+                    ),
+                    const SizedBox(height: 20),
+                    NeonPillButton(
+                      label: 'Criar playlist',
+                      leadingIcon: Icons.add_rounded,
+                      onPressed: () => _createPlaylist(context),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 100),
+              children: [
+                for (final entry in playlists.entries)
+                  _PlaylistCard(
+                    controller: controller,
+                    name: entry.key,
+                    trackCount: controller.tracksInPlaylist(entry.key).length,
+                  ),
+              ],
+            );
+
       return Scaffold(
         backgroundColor: standalone
-            ? MusicPlayColors.voidBlack
+            ? MusicPlayColors.canvasWhite
             : Colors.transparent,
         appBar: standalone
             ? AppBar(
@@ -41,73 +97,15 @@ class PlaylistsScreen extends StatelessWidget {
               )
             : null,
         floatingActionButton: FloatingActionButton.extended(
-          backgroundColor: MusicPlayColors.neonPurple,
+          backgroundColor: MusicPlayColors.royalViolet,
           foregroundColor: Colors.white,
           onPressed: () => _createPlaylist(context),
           icon: const Icon(Icons.add_rounded),
           label: const Text('Nova playlist'),
         ),
-        body: playlists.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 78,
-                        height: 78,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: MusicPlayColors.neonPurple.withValues(
-                            alpha: 0.16,
-                          ),
-                          border: Border.all(
-                            color: MusicPlayColors.electricViolet.withValues(
-                              alpha: 0.4,
-                            ),
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.queue_music_rounded,
-                          size: 38,
-                          color: MusicPlayColors.electricViolet,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Suas playlists começam aqui',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Crie uma playlist personalizada e escolha suas músicas favoritas.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: MusicPlayColors.textMuted),
-                      ),
-                      const SizedBox(height: 20),
-                      NeonPillButton(
-                        label: 'Criar playlist',
-                        leadingIcon: Icons.add_rounded,
-                        onPressed: () => _createPlaylist(context),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 100),
-                children: [
-                  for (final entry in playlists.entries)
-                    _PlaylistCard(
-                      controller: controller,
-                      name: entry.key,
-                      trackCount: controller.tracksInPlaylist(entry.key).length,
-                    ),
-                ],
-              ),
+        body: standalone
+            ? MusicPlayAppBackground(imageOpacity: 0.08, child: body)
+            : body,
       );
     },
   );
@@ -166,29 +164,28 @@ class _PlaylistCard extends StatelessWidget {
                 width: 54,
                 height: 54,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF39196B), MusicPlayColors.surfaceElevated],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: MusicPlayColors.lavenderTint,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.queue_music_rounded,
-                  color: MusicPlayColors.electricViolet,
+                  color: MusicPlayColors.royalViolet,
                 ),
               ),
         title: Text(
           name,
-          style: const TextStyle(fontWeight: FontWeight.w700),
+          style: const TextStyle(
+            color: MusicPlayColors.inkDeep,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         subtitle: Text(
           '$trackCount ${trackCount == 1 ? 'música' : 'músicas'}',
-          style: const TextStyle(color: MusicPlayColors.textMuted),
+          style: const TextStyle(color: MusicPlayColors.inkMuted),
         ),
         trailing: const Icon(
           Icons.chevron_right_rounded,
-          color: MusicPlayColors.textMuted,
+          color: MusicPlayColors.inkMuted,
         ),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
@@ -232,6 +229,7 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
     builder: (context, _) {
       final tracks = widget.controller.tracksInPlaylist(_currentName);
       return Scaffold(
+        backgroundColor: MusicPlayColors.canvasWhite,
         appBar: AppBar(
           title: Text(
             _currentName,
@@ -263,134 +261,139 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
             ),
           ],
         ),
-        body: tracks.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.library_music_outlined,
-                        size: 52,
-                        color: MusicPlayColors.electricViolet,
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        'Esta playlist está vazia',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+        body: MusicPlayAppBackground(
+          imageOpacity: 0.08,
+          child: tracks.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.library_music_outlined,
+                          size: 52,
+                          color: MusicPlayColors.royalViolet,
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Toque abaixo para selecionar músicas da sua biblioteca.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: MusicPlayColors.textMuted),
-                      ),
-                      const SizedBox(height: 20),
-                      NeonPillButton(
-                        label: 'Adicionar músicas',
-                        leadingIcon: Icons.add_rounded,
-                        onPressed: () => showTrackPickerSheet(
-                          context,
-                          controller: widget.controller,
-                          playlistName: _currentName,
+                        const SizedBox(height: 14),
+                        Text(
+                          'Esta playlist está vazia',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                color: MusicPlayColors.inkDeep,
+                                fontWeight: FontWeight.w700,
+                              ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Toque abaixo para selecionar músicas da sua biblioteca.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: MusicPlayColors.inkMuted),
+                        ),
+                        const SizedBox(height: 20),
+                        NeonPillButton(
+                          label: 'Adicionar músicas',
+                          leadingIcon: Icons.add_rounded,
+                          onPressed: () => showTrackPickerSheet(
+                            context,
+                            controller: widget.controller,
+                            playlistName: _currentName,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              )
-            : Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: MusicPlayColors.surfaceDark,
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                          color: MusicPlayColors.electricViolet.withValues(
-                            alpha: 0.2,
+                )
+              : Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: MusicPlayColors.surfaceWhite,
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                            color: MusicPlayColors.lavenderBorder,
                           ),
+                          boxShadow: MusicPlayTheme.softCardShadow(),
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          ArtworkTile(
-                            track: tracks.first,
-                            size: 72,
-                            borderRadius: 18,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _currentName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${tracks.length} ${tracks.length == 1 ? 'música' : 'músicas'}',
-                                  style: const TextStyle(
-                                    color: MusicPlayColors.textMuted,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
+                        child: Row(
+                          children: [
+                            ArtworkTile(
+                              track: tracks.first,
+                              size: 72,
+                              borderRadius: 18,
                             ),
-                          ),
-                          IconButton.filledTonal(
-                            tooltip: 'Ordem aleatória',
-                            onPressed: () => _playShuffle(tracks),
-                            icon: const Icon(Icons.shuffle_rounded),
-                          ),
-                          const SizedBox(width: 8),
-                          FilledButton.icon(
-                            onPressed: () => _playAll(tracks),
-                            icon: const Icon(Icons.play_arrow_rounded),
-                            label: const Text('Tocar'),
-                          ),
-                        ],
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _currentName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: MusicPlayColors.inkDeep,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '${tracks.length} ${tracks.length == 1 ? 'música' : 'músicas'}',
+                                    style: const TextStyle(
+                                      color: MusicPlayColors.inkMuted,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            IconButton.filledTonal(
+                              tooltip: 'Ordem aleatória',
+                              onPressed: () => _playShuffle(tracks),
+                              icon: const Icon(Icons.shuffle_rounded),
+                            ),
+                            const SizedBox(width: 8),
+                            FilledButton.icon(
+                              onPressed: () => _playAll(tracks),
+                              icon: const Icon(Icons.play_arrow_rounded),
+                              label: const Text('Tocar'),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: ReorderableListView.builder(
-                      padding: const EdgeInsets.only(bottom: 24),
-                      itemCount: tracks.length,
-                      onReorderItem: (oldIndex, newIndex) =>
-                          widget.controller.reorderPlaylistTrack(
-                            _currentName,
-                            oldIndex,
-                            newIndex > oldIndex ? newIndex + 1 : newIndex,
-                          ),
-                      itemBuilder: (context, index) {
-                        final track = tracks[index];
-                        return TrackTile(
-                          key: ValueKey('pl_${_currentName}_${track.id}'),
-                          controller: widget.controller,
-                          track: track,
-                          playlistName: _currentName,
-                          onPlay: () => widget.controller.playTrack(
-                            track,
-                            fromQueue: tracks,
-                          ),
-                        );
-                      },
+                    Expanded(
+                      child: ReorderableListView.builder(
+                        padding: const EdgeInsets.only(bottom: 24),
+                        itemCount: tracks.length,
+                        onReorderItem: (oldIndex, newIndex) =>
+                            widget.controller.reorderPlaylistTrack(
+                              _currentName,
+                              oldIndex,
+                              newIndex > oldIndex ? newIndex + 1 : newIndex,
+                            ),
+                        itemBuilder: (context, index) {
+                          final track = tracks[index];
+                          return TrackTile(
+                            key: ValueKey('pl_${_currentName}_${track.id}'),
+                            controller: widget.controller,
+                            track: track,
+                            playlistName: _currentName,
+                            onPlay: () => widget.controller.playTrack(
+                              track,
+                              fromQueue: tracks,
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+        ),
       );
     },
   );

@@ -29,42 +29,44 @@ class HomeScreen extends StatelessWidget {
     final customPlaylists = controller.catalog.playlists.keys.toList();
 
     return RefreshIndicator(
-      color: MusicPlayColors.electricViolet,
+      color: MusicPlayColors.royalViolet,
       onRefresh: controller.refreshLibrary,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(18, 12, 18, 32),
         children: [
-          // Top header: MusicPlay + Notification Bell
           Row(
             children: [
               const Expanded(child: MusicPlayBrand(fontSize: 25)),
-              IconButton(
-                tooltip: 'Notificações e atividades',
-                onPressed: () => _showNotificationsSheet(context),
-                icon: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    const Icon(
-                      Icons.notifications_none_rounded,
-                      size: 26,
-                      color: MusicPlayColors.textPrimary,
-                    ),
-                    if (controller.downloadService.jobs.any(
-                      (j) => j.status == DownloadJobStatus.running,
-                    ))
-                      Positioned(
-                        top: 2,
-                        right: 2,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: MusicPlayColors.electricViolet,
-                            shape: BoxShape.circle,
+              AnimatedBuilder(
+                animation: controller.downloadService,
+                builder: (context, _) => IconButton(
+                  tooltip: 'Notificações e atividades',
+                  onPressed: () => _showNotificationsSheet(context),
+                  icon: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(
+                        Icons.notifications_none_rounded,
+                        size: 26,
+                        color: MusicPlayColors.inkDeep,
+                      ),
+                      if (controller.downloadService.jobs.any(
+                        (j) => j.status == DownloadJobStatus.running,
+                      ))
+                        Positioned(
+                          top: 2,
+                          right: 2,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: MusicPlayColors.royalViolet,
+                              shape: BoxShape.circle,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -101,12 +103,15 @@ class HomeScreen extends StatelessWidget {
                   title: 'Hits do\nMomento',
                   icon: Icons.workspace_premium_rounded,
                   gradientColors: const [
-                    Color(0xFF43137A),
-                    Color(0xFF1A0D33),
+                    Color(0xFF3E1174),
+                    Color(0xFF190A33),
                   ],
                   onTap: () {
-                    if (recent.isNotEmpty) {
-                      controller.safePlayTrack(recent.first, fromQueue: recent);
+                    if (recommended.isNotEmpty) {
+                      controller.safePlayTrack(
+                        recommended.first,
+                        fromQueue: recommended,
+                      );
                     } else {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -121,8 +126,8 @@ class HomeScreen extends StatelessWidget {
                   title: 'Favoritas',
                   icon: Icons.favorite_rounded,
                   gradientColors: const [
-                    Color(0xFF5B1B99),
-                    Color(0xFF1F0E3A),
+                    Color(0xFF5D19A3),
+                    Color(0xFF210B40),
                   ],
                   coverTrack: controller.favorites.firstOrNull,
                   onTap: () => Navigator.of(context).push(
@@ -137,8 +142,8 @@ class HomeScreen extends StatelessWidget {
                     title: playlistName,
                     icon: Icons.headphones_rounded,
                     gradientColors: const [
-                      Color(0xFF391970),
-                      Color(0xFF171029),
+                      Color(0xFF47188A),
+                      Color(0xFF1B0B36),
                     ],
                     coverTrack: controller
                         .tracksInPlaylist(playlistName)
@@ -159,8 +164,8 @@ class HomeScreen extends StatelessWidget {
                     title: 'Sua Vibe\nMix',
                     icon: Icons.headphones_rounded,
                     gradientColors: const [
-                      Color(0xFF38166D),
-                      Color(0xFF150E26),
+                      Color(0xFF47188A),
+                      Color(0xFF1B0B36),
                     ],
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
@@ -191,23 +196,26 @@ class HomeScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: MusicPlayColors.surfaceDark,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: MusicPlayColors.electricViolet.withValues(alpha: 0.16),
-                ),
+                color: MusicPlayColors.surfaceWhite,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: MusicPlayColors.lavenderBorder),
+                boxShadow: MusicPlayTheme.softCardShadow(),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     'Sua biblioteca ainda está vazia',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                    style: TextStyle(
+                      color: MusicPlayColors.inkDeep,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   const Text(
                     'Pesquise músicas na aba Busca ou cole um link na aba Download para começar.',
-                    style: TextStyle(color: MusicPlayColors.textMuted),
+                    style: TextStyle(color: MusicPlayColors.inkMuted),
                   ),
                   const SizedBox(height: 14),
                   NeonPillButton(
@@ -220,14 +228,35 @@ class HomeScreen extends StatelessWidget {
               ),
             )
           else
-            for (final track in recommended.take(6))
-              TrackTile(
-                controller: controller,
-                track: track,
-                compactPadding: true,
-                onPlay: () =>
-                    controller.playTrack(track, fromQueue: recommended),
+            Material(
+              color: MusicPlayColors.surfaceWhite,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: const BorderSide(color: MusicPlayColors.lavenderBorder),
               ),
+              child: Column(
+                children: [
+                  for (var i = 0; i < recommended.take(6).length; i++) ...[
+                    if (i > 0)
+                      const Divider(
+                        height: 1,
+                        indent: 76,
+                        endIndent: 16,
+                        color: Color(0xFFF1ECFA),
+                      ),
+                    TrackTile(
+                      controller: controller,
+                      track: recommended[i],
+                      onPlay: () => controller.playTrack(
+                        recommended[i],
+                        fromQueue: recommended,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -266,7 +295,11 @@ class HomeScreen extends StatelessWidget {
             children: [
               const Text(
                 'Atividade recente',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                style: TextStyle(
+                  color: MusicPlayColors.inkDeep,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               const SizedBox(height: 12),
               if (jobs.isEmpty)
@@ -274,12 +307,12 @@ class HomeScreen extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(
                     Icons.library_music_rounded,
-                    color: MusicPlayColors.electricViolet,
+                    color: MusicPlayColors.royalViolet,
                   ),
                   title: Text('${controller.tracks.length} músicas prontas'),
                   subtitle: const Text(
                     'Seus próximos downloads aparecerão aqui.',
-                    style: TextStyle(color: MusicPlayColors.textMuted),
+                    style: TextStyle(color: MusicPlayColors.inkMuted),
                   ),
                 )
               else
@@ -290,7 +323,7 @@ class HomeScreen extends StatelessWidget {
                       job.status == DownloadJobStatus.completed
                           ? Icons.check_circle_rounded
                           : Icons.downloading_rounded,
-                      color: MusicPlayColors.electricViolet,
+                      color: MusicPlayColors.royalViolet,
                     ),
                     title: Text(
                       job.title,
@@ -301,7 +334,7 @@ class HomeScreen extends StatelessWidget {
                       job.status == DownloadJobStatus.completed
                           ? 'Download concluído e salvo offline'
                           : 'Status: ${job.status.name}',
-                      style: const TextStyle(color: MusicPlayColors.textMuted),
+                      style: const TextStyle(color: MusicPlayColors.inkMuted),
                     ),
                   ),
             ],
@@ -319,55 +352,47 @@ class _HeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 208),
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(26),
       gradient: const LinearGradient(
         colors: [
-          Color(0xFF1A0E30),
-          Color(0xFF28124D),
-          Color(0xFF0E081B),
+          MusicPlayColors.surfaceWhite,
+          Color(0xFFF4EEFF),
+          Color(0xFFEDE2FF),
         ],
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
       ),
-      border: Border.all(
-        color: MusicPlayColors.electricViolet.withValues(alpha: 0.25),
-      ),
-      boxShadow: [
-        BoxShadow(
-          color: MusicPlayColors.neonPurple.withValues(alpha: 0.22),
-          blurRadius: 28,
-          offset: const Offset(0, 10),
-        ),
-      ],
+      border: Border.all(color: MusicPlayColors.lavenderBorder),
+      boxShadow: MusicPlayTheme.softCardShadow(opacity: 0.10),
     ),
     child: Stack(
       children: [
         Positioned(
-          right: -14,
-          top: -8,
-          bottom: -8,
-          width: 220,
+          right: -12,
+          top: -10,
+          bottom: -10,
+          width: 226,
           child: ShaderMask(
             shaderCallback: (rect) => const LinearGradient(
               colors: [Colors.transparent, Colors.white, Colors.white],
-              stops: [0.0, 0.35, 1.0],
+              stops: [0.0, 0.28, 1.0],
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ).createShader(rect),
             blendMode: BlendMode.dstIn,
             child: Image.asset(
-              'assets/images/anime_hero.png',
+              'assets/images/anime_light_bg.png',
               fit: BoxFit.cover,
+              alignment: const Alignment(0.0, -0.18),
               errorBuilder: (context, error, stackTrace) =>
                   const SizedBox.shrink(),
             ),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 22, 130, 22),
+          padding: const EdgeInsets.fromLTRB(20, 22, 132, 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -376,7 +401,7 @@ class _HeroBanner extends StatelessWidget {
               const Text(
                 'Música\nsem limites',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: MusicPlayColors.inkDeep,
                   fontSize: 27,
                   fontWeight: FontWeight.w800,
                   height: 1.08,
@@ -387,8 +412,9 @@ class _HeroBanner extends StatelessWidget {
               const Text(
                 'Descubra, ouça e\nviva a sua vibe!',
                 style: TextStyle(
-                  color: Color(0xFFD6CEE8),
+                  color: Color(0xFF3E3556),
                   fontSize: 13,
+                  fontWeight: FontWeight.w500,
                   height: 1.35,
                 ),
               ),
@@ -441,13 +467,10 @@ class _FeaturedCard extends StatelessWidget {
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: MusicPlayColors.electricViolet.withValues(alpha: 0.28),
-              ),
               boxShadow: [
                 BoxShadow(
-                  color: MusicPlayColors.neonPurple.withValues(alpha: 0.22),
-                  blurRadius: 16,
+                  color: MusicPlayColors.royalViolet.withValues(alpha: 0.22),
+                  blurRadius: 14,
                   offset: const Offset(0, 6),
                 ),
               ],
@@ -457,14 +480,14 @@ class _FeaturedCard extends StatelessWidget {
                 : Center(
                     child: Icon(
                       icon,
-                      size: 46,
-                      color: MusicPlayColors.electricViolet,
+                      size: 44,
+                      color: const Color(0xFFD69EFF),
                       shadows: [
                         Shadow(
-                          color: MusicPlayColors.neonPurple.withValues(
+                          color: MusicPlayColors.orchidGlow.withValues(
                             alpha: 0.9,
                           ),
-                          blurRadius: 20,
+                          blurRadius: 18,
                         ),
                       ],
                     ),
@@ -476,7 +499,7 @@ class _FeaturedCard extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: MusicPlayColors.textPrimary,
+              color: MusicPlayColors.inkDeep,
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
               height: 1.18,

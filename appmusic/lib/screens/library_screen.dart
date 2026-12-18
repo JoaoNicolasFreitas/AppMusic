@@ -153,13 +153,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 _SegmentPill(
                   label: 'Artistas',
                   selected: _segment == 1,
-                  onTap: () => setState(() => _segment = 1),
+                  onTap: () => setState(() {
+                    _segment = 1;
+                    _selectedTrackIds.clear();
+                  }),
                 ),
                 const SizedBox(width: 8),
                 _SegmentPill(
                   label: 'Álbuns',
                   selected: _segment == 2,
-                  onTap: () => setState(() => _segment = 2),
+                  onTap: () => setState(() {
+                    _segment = 2;
+                    _selectedTrackIds.clear();
+                  }),
                 ),
               ],
             ),
@@ -172,10 +178,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 children: [
                   const Icon(
                     Icons.check_circle_rounded,
-                    color: MusicPlayColors.electricViolet,
+                    color: MusicPlayColors.royalViolet,
                   ),
                   const SizedBox(width: 8),
-                  Text('${_selectedTrackIds.length} selecionadas'),
+                  Text(
+                    '${_selectedTrackIds.length} selecionadas',
+                    style: const TextStyle(
+                      color: MusicPlayColors.inkDeep,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -227,6 +239,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
       if (!widget.standalone) return body;
       return Scaffold(
+        backgroundColor: MusicPlayColors.canvasWhite,
         appBar: AppBar(
           title: const Text('Minha Biblioteca'),
           actions: [
@@ -237,7 +250,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
           ],
         ),
-        body: body,
+        body: MusicPlayAppBackground(imageOpacity: 0.08, child: body),
       );
     },
   );
@@ -331,20 +344,15 @@ class _SegmentPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: selected
-            ? MusicPlayColors.neonPurple
-            : MusicPlayColors.surfaceElevated,
+            ? MusicPlayColors.royalViolet
+            : MusicPlayColors.lavenderTint,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: selected
-              ? MusicPlayColors.electricViolet
-              : MusicPlayColors.electricViolet.withValues(alpha: 0.16),
-        ),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: selected ? Colors.white : MusicPlayColors.textMuted,
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          color: selected ? Colors.white : MusicPlayColors.inkDeep,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
           fontSize: 13,
         ),
       ),
@@ -390,11 +398,14 @@ class _GroupedCollectionList extends StatelessWidget {
               name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                color: MusicPlayColors.inkDeep,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             subtitle: Text(
               '${items.length} ${items.length == 1 ? 'música' : 'músicas'}',
-              style: const TextStyle(color: MusicPlayColors.textMuted),
+              style: const TextStyle(color: MusicPlayColors.inkMuted),
             ),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => _showGroupSheet(context, name, items),
@@ -427,6 +438,7 @@ class _GroupedCollectionList extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
+                        color: MusicPlayColors.inkDeep,
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                       ),
@@ -488,7 +500,7 @@ class _EmptyLibrary extends StatelessWidget {
           Icon(
             denied ? Icons.folder_off_outlined : Icons.music_off_rounded,
             size: 52,
-            color: MusicPlayColors.electricViolet,
+            color: MusicPlayColors.royalViolet,
           ),
           const SizedBox(height: 14),
           Text(
@@ -497,7 +509,10 @@ class _EmptyLibrary extends StatelessWidget {
                 : query.isNotEmpty
                 ? 'Nenhuma música encontrada'
                 : 'Nenhuma música local encontrada',
-            style: Theme.of(context).textTheme.titleMedium,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: MusicPlayColors.inkDeep,
+              fontWeight: FontWeight.w700,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),
@@ -506,7 +521,7 @@ class _EmptyLibrary extends StatelessWidget {
                 ? 'Permita o acesso a arquivos de áudio para ler sua biblioteca.'
                 : 'Baixe músicas na aba Busca ou Download para ouvi-las offline.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: MusicPlayColors.textMuted),
+            style: const TextStyle(color: MusicPlayColors.inkMuted),
           ),
           const SizedBox(height: 16),
           NeonPillButton(

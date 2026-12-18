@@ -75,7 +75,7 @@ Cada funcionalidade tem um ID (`F-xx`) para ser referenciada em testes, issues e
 
 | ID | Funcionalidade | Onde |
 |---|---|---|
-| F-40 | Alternar tema escuro/claro (padrão: escuro) | `AppController.toggleTheme` |
+| F-40 | Tema único MusicPlay Branco & Violeta (com arte Anime Neon de fundo) | `MusicPlayTheme.white` |
 | F-41 | Abrir ajustes do Android quando a permissão foi negada | `settings_screen.dart` |
 
 ### Conversor Python (PC)
@@ -105,7 +105,7 @@ Regras que os testes devem proteger. ID `RN-xx`.
 - **RN-12** — Uma faixa aparece no máximo uma vez por playlist. `addTracks` ignora as já existentes e retorna quantas entraram.
 - **RN-13** — A ordem da playlist é a ordem de inserção.
 - **RN-14** — Operar sobre playlist inexistente lança `ArgumentError` (exceto `deletePlaylist`, que ignora).
-- **RN-15** — Persistência em `SharedPreferencesAsync`: chaves `favorites` (JSON lista), `playlists` (JSON mapa nome → lista de IDs), `dark_theme` (bool). Dados corrompidos não derrubam o app: geram `errorMessage`.
+- **RN-15** — Persistência em `SharedPreferencesAsync`: chaves `favorites` (JSON lista) e `playlists` (JSON mapa nome → lista de IDs). Dados corrompidos não derrubam o app: geram `errorMessage`.
 
 **Player**
 

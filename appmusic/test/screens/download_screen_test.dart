@@ -46,7 +46,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
-        theme: MusicPlayTheme.dark(),
+        theme: MusicPlayTheme.white(),
         home: Scaffold(body: DownloadScreen(controller: controller)),
       ),
     );
