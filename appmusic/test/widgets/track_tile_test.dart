@@ -70,14 +70,19 @@ void main() {
     expect(playCount, 1);
   });
 
-  testWidgets('favorite button toggles the favorite', (tester) async {
+  testWidgets('favorite option in menu toggles the favorite', (tester) async {
     await pumpTile(tester);
 
-    await tester.tap(find.byTooltip('Adicionar aos favoritos'));
+    await tester.tap(find.byTooltip('Mais opções'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Adicionar aos favoritos'));
     await tester.pumpAndSettle();
 
     expect(controller.catalog.favorites, {'1'});
-    expect(find.byTooltip('Remover dos favoritos'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Mais opções'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remover dos favoritos'), findsOneWidget);
   });
 
   testWidgets('cancelling the delete dialog keeps the file', (tester) async {
@@ -119,7 +124,7 @@ void main() {
     );
   });
 
-  testWidgets('adding to a playlist without playlists asks to create one', (
+  testWidgets('adding to a playlist without playlists opens create dialog', (
     tester,
   ) async {
     await pumpTile(tester);
@@ -129,7 +134,12 @@ void main() {
     await tester.tap(find.text('Adicionar à playlist'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Crie uma playlist primeiro.'), findsOneWidget);
+    expect(find.text('Nova playlist'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Favoritas');
+    await tester.tap(find.text('Criar'));
+    await tester.pumpAndSettle();
+
+    expect(controller.catalog.playlists['Favoritas'], ['1']);
   });
 
   testWidgets('choosing a playlist adds the track to it', (tester) async {

@@ -112,6 +112,24 @@ class MusicAudioHandler extends BaseAudioHandler
     await super.setShuffleMode(shuffleMode);
   }
 
+  @override
+  Future<void> setSpeed(double speed) async {
+    await _player.setSpeed(speed);
+  }
+
+  Future<void> appendTrackToQueue(AudioTrack track) async {
+    if (_queue.isEmpty) {
+      await playTracks([track], 0);
+      return;
+    }
+    final updatedTracks = [..._queue.tracks, track];
+    _queue = PlaybackQueue(updatedTracks);
+    queue.add(updatedTracks.map((t) => t.toMediaItem()).toList());
+    await _player.addAudioSource(
+      AudioSource.uri(Uri.parse(track.uri), tag: track.toMediaItem()),
+    );
+  }
+
   Future<void> _configureAudioSession() async {
     final session = await AudioSession.instance;
     await session.configure(const AudioSessionConfiguration.music());

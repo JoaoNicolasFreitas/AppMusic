@@ -75,6 +75,39 @@ class LibraryCatalog {
     return false;
   }
 
+  bool addTrack(String playlist, String trackId) {
+    final tracks = playlists[playlist];
+    if (tracks == null) {
+      throw ArgumentError.value(
+        playlist,
+        'playlist',
+        'Playlist não encontrada.',
+      );
+    }
+    if (tracks.contains(trackId)) return false;
+    tracks.add(trackId);
+    return true;
+  }
+
+  void reorderTrack(String playlist, int oldIndex, int newIndex) {
+    final tracks = playlists[playlist];
+    if (tracks == null) {
+      throw ArgumentError.value(
+        playlist,
+        'playlist',
+        'Playlist não encontrada.',
+      );
+    }
+    if (oldIndex < 0 || oldIndex >= tracks.length) return;
+    var targetIndex = newIndex;
+    if (targetIndex > oldIndex) {
+      targetIndex -= 1;
+    }
+    targetIndex = targetIndex.clamp(0, tracks.length - 1);
+    final moved = tracks.removeAt(oldIndex);
+    tracks.insert(targetIndex, moved);
+  }
+
   int addTracks(String playlist, Iterable<String> trackIds) {
     final tracks = playlists[playlist];
     if (tracks == null) {

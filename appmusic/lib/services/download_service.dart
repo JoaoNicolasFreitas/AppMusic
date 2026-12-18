@@ -114,6 +114,41 @@ class DownloadService extends ChangeNotifier {
     notifyListeners();
   }
 
+  static List<String> candidateArtworkUrls(
+    String? primaryUrl, {
+    String? sourceUrl,
+  }) {
+    final result = <String>[];
+    void addUnique(String? url) {
+      final trimmed = url?.trim();
+      if (trimmed == null ||
+          trimmed.isEmpty ||
+          !trimmed.startsWith('http') ||
+          result.contains(trimmed)) {
+        return;
+      }
+      result.add(trimmed);
+    }
+
+    addUnique(primaryUrl);
+
+    String? videoId;
+    if (sourceUrl != null && sourceUrl.trim().isNotEmpty) {
+      videoId = DownloadResolver().extractVideoId(sourceUrl.trim());
+    }
+    if (videoId == null && primaryUrl != null) {
+      final match = RegExp(r'/vi(?:_webp)?/([a-zA-Z0-9_-]{11})/').firstMatch(
+        primaryUrl,
+      );
+      videoId = match?.group(1);
+    }
+    if (videoId != null) {
+      addUnique('https://i.ytimg.com/vi/$videoId/hqdefault.jpg');
+      addUnique('https://i.ytimg.com/vi/$videoId/mqdefault.jpg');
+    }
+    return result;
+  }
+
   bool supportsSource(String sourceUrl) {
     final trimmed = sourceUrl.trim();
     if (_resolver.extractVideoId(trimmed) != null) return true;
@@ -336,18 +371,33 @@ class DownloadService extends ChangeNotifier {
       ..connectionTimeout = const Duration(minutes: 2);
     File? artworkTempFile;
     try {
-      // Baixa a capa do YouTube em paralelo para salvar na biblioteca
-      if (job.artworkUrl != null && job.artworkUrl!.startsWith('http')) {
+      // Baixa a capa do YouTube (com fallback hqdefault/mqdefault caso maxresdefault retorne 404)
+      final artCandidates = candidateArtworkUrls(
+        job.artworkUrl,
+        sourceUrl: job.sourceUrl,
+      );
+      for (final artUrl in artCandidates) {
         try {
-          final artReq = await client.getUrl(Uri.parse(job.artworkUrl!));
-          final artResp = await artReq.close().timeout(const Duration(seconds: 6));
+          final artReq = await client.getUrl(Uri.parse(artUrl));
+          artReq.headers.set(
+            HttpHeaders.userAgentHeader,
+            'Mozilla/5.0 (Linux; Android 11; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
+          );
+          final artResp = await artReq.close().timeout(
+            const Duration(seconds: 6),
+          );
           if (artResp.statusCode == 200) {
             final tempDir = await getTemporaryDirectory();
-            artworkTempFile = File(
+            final candidateFile = File(
               '${tempDir.path}/appmusic_art_${job.id}_${DateTime.now().millisecondsSinceEpoch}.jpg',
             );
-            final artSink = artworkTempFile.openWrite();
+            final artSink = candidateFile.openWrite();
             await artResp.pipe(artSink);
+            if (await candidateFile.exists() &&
+                await candidateFile.length() > 0) {
+              artworkTempFile = candidateFile;
+              break;
+            }
           }
         } catch (_) {
           artworkTempFile = null;

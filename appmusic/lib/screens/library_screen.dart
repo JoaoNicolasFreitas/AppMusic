@@ -3,12 +3,20 @@ import 'package:flutter/material.dart';
 import '../models/audio_track.dart';
 import '../providers/app_controller.dart';
 import '../services/audio_library_service.dart';
+import '../theme/music_play_theme.dart';
+import '../widgets/artwork_tile.dart';
+import '../widgets/text_input_dialog.dart';
 import '../widgets/track_tile.dart';
 
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({required this.controller, super.key});
+  const LibraryScreen({
+    required this.controller,
+    this.standalone = false,
+    super.key,
+  });
 
   final AppController controller;
+  final bool standalone;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -18,6 +26,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
   _LibrarySort _sort = _LibrarySort.newestFirst;
+  int _segment = 0; // 0: Músicas, 1: Artistas, 2: Álbuns
   final Set<int> _selectedTrackIds = <int>{};
 
   @override
@@ -27,165 +36,211 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final filtered = widget.controller.tracks.where((track) {
-      final query = _query.toLowerCase();
-      if (query.isEmpty) return true;
-      return track.title.toLowerCase().contains(query) ||
-          track.artist.toLowerCase().contains(query) ||
-          track.album.toLowerCase().contains(query);
-    }).toList();
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.controller,
+    builder: (context, _) {
+      final filtered = widget.controller.tracks.where((track) {
+        final query = _query.toLowerCase();
+        if (query.isEmpty) return true;
+        return track.title.toLowerCase().contains(query) ||
+            track.artist.toLowerCase().contains(query) ||
+            track.album.toLowerCase().contains(query);
+      }).toList();
 
-    final tracks = AudioLibraryService.sortTracks(
-      filtered,
-      sort: switch (_sort) {
-        _LibrarySort.newestFirst => AudioSort.newestFirst,
-        _LibrarySort.oldestFirst => AudioSort.oldestFirst,
-        _LibrarySort.titleAsc => AudioSort.titleAsc,
-        _LibrarySort.titleDesc => AudioSort.titleDesc,
-        _LibrarySort.artistAsc => AudioSort.artistAsc,
-      },
-    );
+      final tracks = AudioLibraryService.sortTracks(
+        filtered,
+        sort: switch (_sort) {
+          _LibrarySort.newestFirst => AudioSort.newestFirst,
+          _LibrarySort.oldestFirst => AudioSort.oldestFirst,
+          _LibrarySort.titleAsc => AudioSort.titleAsc,
+          _LibrarySort.titleDesc => AudioSort.titleDesc,
+          _LibrarySort.artistAsc => AudioSort.artistAsc,
+        },
+      );
 
-    final selectionActive = _selectedTrackIds.isNotEmpty;
+      final selectionActive = _selectedTrackIds.isNotEmpty;
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(18, 14, 14, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (value) => setState(() => _query = value.trim()),
-                  decoration: InputDecoration(
-                    hintText: 'Buscar música ou artista',
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: _query.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: 'Limpar busca',
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _query = '');
-                            },
-                            icon: const Icon(Icons.close_rounded),
-                          ),
-                  ),
-                ),
-              ),
-              if (selectionActive)
-                IconButton(
-                  tooltip: 'Adicionar às playlists',
-                  onPressed: () => _addSelectedToPlaylist(tracks),
-                  icon: const Icon(Icons.playlist_add_rounded),
-                )
-              else
-                PopupMenuButton<_LibrarySort>(
-                  tooltip: 'Ordenar músicas',
-                  initialValue: _sort,
-                  onSelected: (value) => setState(() => _sort = value),
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(
-                      value: _LibrarySort.newestFirst,
-                      child: Text('Mais recentes primeiro'),
-                    ),
-                    PopupMenuItem(
-                      value: _LibrarySort.oldestFirst,
-                      child: Text('Mais antigas primeiro'),
-                    ),
-                    PopupMenuItem(
-                      value: _LibrarySort.titleAsc,
-                      child: Text('Nome: A–Z'),
-                    ),
-                    PopupMenuItem(
-                      value: _LibrarySort.titleDesc,
-                      child: Text('Nome: Z–A'),
-                    ),
-                    PopupMenuItem(
-                      value: _LibrarySort.artistAsc,
-                      child: Text('Artista: A–Z'),
-                    ),
-                  ],
-                  icon: const Icon(Icons.sort_rounded),
-                ),
-              if (selectionActive)
-                IconButton(
-                  tooltip: 'Cancelar seleção',
-                  onPressed: () => setState(() => _selectedTrackIds.clear()),
-                  icon: const Icon(Icons.close_rounded),
-                )
-              else
-                IconButton(
-                  tooltip: 'Selecionar músicas',
-                  onPressed: () => setState(
-                    () => _selectedTrackIds.addAll(
-                      tracks.map((track) => track.id),
-                    ),
-                  ),
-                  icon: const Icon(Icons.checklist_rounded),
-                ),
-            ],
-          ),
-        ),
-        if (selectionActive)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+      final body = Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 12, 8),
             child: Row(
               children: [
-                Icon(
-                  Icons.check_circle_rounded,
-                  color: Theme.of(context).colorScheme.primary,
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (value) => setState(() => _query = value.trim()),
+                    decoration: InputDecoration(
+                      hintText: 'Buscar na biblioteca...',
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: _query.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Limpar busca',
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _query = '');
+                              },
+                              icon: const Icon(Icons.close_rounded),
+                            ),
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 8),
-                Text('${_selectedTrackIds.length} selecionadas'),
+                if (selectionActive)
+                  IconButton(
+                    tooltip: 'Adicionar às playlists',
+                    onPressed: () => _addSelectedToPlaylist(tracks),
+                    icon: const Icon(Icons.playlist_add_rounded),
+                  )
+                else
+                  PopupMenuButton<_LibrarySort>(
+                    tooltip: 'Ordenar músicas',
+                    initialValue: _sort,
+                    onSelected: (value) => setState(() => _sort = value),
+                    itemBuilder: (context) => const [
+                      PopupMenuItem(
+                        value: _LibrarySort.newestFirst,
+                        child: Text('Mais recentes primeiro'),
+                      ),
+                      PopupMenuItem(
+                        value: _LibrarySort.oldestFirst,
+                        child: Text('Mais antigas primeiro'),
+                      ),
+                      PopupMenuItem(
+                        value: _LibrarySort.titleAsc,
+                        child: Text('Nome: A–Z'),
+                      ),
+                      PopupMenuItem(
+                        value: _LibrarySort.titleDesc,
+                        child: Text('Nome: Z–A'),
+                      ),
+                      PopupMenuItem(
+                        value: _LibrarySort.artistAsc,
+                        child: Text('Artista: A–Z'),
+                      ),
+                    ],
+                    icon: const Icon(Icons.sort_rounded),
+                  ),
+                if (selectionActive)
+                  IconButton(
+                    tooltip: 'Cancelar seleção',
+                    onPressed: () => setState(() => _selectedTrackIds.clear()),
+                    icon: const Icon(Icons.close_rounded),
+                  )
+                else if (_segment == 0 && tracks.isNotEmpty)
+                  IconButton(
+                    tooltip: 'Selecionar músicas',
+                    onPressed: () => setState(
+                      () => _selectedTrackIds.addAll(
+                        tracks.map((track) => track.id),
+                      ),
+                    ),
+                    icon: const Icon(Icons.checklist_rounded),
+                  ),
               ],
             ),
           ),
-        Expanded(
-          child: widget.controller.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : tracks.isEmpty
-              ? _EmptyLibrary(
-                  denied: widget.controller.permissionDenied,
-                  query: _query,
-                  onRefresh: widget.controller.refreshLibrary,
-                )
-              : RefreshIndicator(
-                  onRefresh: widget.controller.refreshLibrary,
-                  child: ListView.builder(
-                    itemCount: tracks.length,
-                    itemBuilder: (context, index) {
-                      final track = tracks[index];
-                      final isSelected = _selectedTrackIds.contains(track.id);
-                      return TrackTile(
-                        controller: widget.controller,
-                        track: track,
-                        selectionMode: selectionActive,
-                        isSelected: isSelected,
-                        onToggleSelected: () {
-                          setState(() {
-                            if (_selectedTrackIds.contains(track.id)) {
-                              _selectedTrackIds.remove(track.id);
-                            } else {
-                              _selectedTrackIds.add(track.id);
-                            }
-                          });
-                        },
-                        onPlay: () => widget.controller.playTrack(
-                          track,
-                          fromQueue: tracks,
-                        ),
-                      );
-                    },
-                  ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Row(
+              children: [
+                _SegmentPill(
+                  label: 'Músicas',
+                  selected: _segment == 0,
+                  onTap: () => setState(() => _segment = 0),
                 ),
+                const SizedBox(width: 8),
+                _SegmentPill(
+                  label: 'Artistas',
+                  selected: _segment == 1,
+                  onTap: () => setState(() => _segment = 1),
+                ),
+                const SizedBox(width: 8),
+                _SegmentPill(
+                  label: 'Álbuns',
+                  selected: _segment == 2,
+                  onTap: () => setState(() => _segment = 2),
+                ),
+              ],
+            ),
+          ),
+          if (selectionActive)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    color: MusicPlayColors.electricViolet,
+                  ),
+                  const SizedBox(width: 8),
+                  Text('${_selectedTrackIds.length} selecionadas'),
+                ],
+              ),
+            ),
+          Expanded(
+            child: widget.controller.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : tracks.isEmpty
+                ? _EmptyLibrary(
+                    denied: widget.controller.permissionDenied,
+                    query: _query,
+                    onRefresh: widget.controller.refreshLibrary,
+                  )
+                : _segment == 0
+                ? RefreshIndicator(
+                    onRefresh: widget.controller.refreshLibrary,
+                    child: ListView.builder(
+                      itemCount: tracks.length,
+                      itemBuilder: (context, index) {
+                        final track = tracks[index];
+                        final isSelected = _selectedTrackIds.contains(track.id);
+                        return TrackTile(
+                          controller: widget.controller,
+                          track: track,
+                          selectionMode: selectionActive,
+                          isSelected: isSelected,
+                          onToggleSelected: () {
+                            setState(() {
+                              if (!_selectedTrackIds.remove(track.id)) {
+                                _selectedTrackIds.add(track.id);
+                              }
+                            });
+                          },
+                          onPlay: () => widget.controller.playTrack(
+                            track,
+                            fromQueue: tracks,
+                          ),
+                        );
+                      },
+                    ),
+                  )
+                : _GroupedCollectionList(
+                    controller: widget.controller,
+                    tracks: tracks,
+                    byArtist: _segment == 1,
+                  ),
+          ),
+        ],
+      );
+
+      if (!widget.standalone) return body;
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Minha Biblioteca'),
+          actions: [
+            IconButton(
+              tooltip: 'Atualizar biblioteca',
+              onPressed: widget.controller.refreshLibrary,
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+          ],
         ),
-      ],
-    );
-  }
+        body: body,
+      );
+    },
+  );
 
   Future<void> _addSelectedToPlaylist(List<AudioTrack> visibleTracks) async {
     final selectedTracks = visibleTracks
@@ -196,30 +251,41 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final playlists = widget.controller.catalog.playlists.keys.toList();
     String? choice;
     if (playlists.isEmpty) {
-      choice = await _createPlaylistName();
+      choice = await showTextInputDialog(
+        context,
+        title: 'Nova playlist',
+        label: 'Nome da playlist',
+        confirmLabel: 'Criar',
+      );
     } else {
-      final selection = await showDialog<Object>(
+      const createSentinel = '__create_new__';
+      final selection = await showDialog<String>(
         context: context,
-        builder: (context) => SimpleDialog(
+        builder: (dialogContext) => SimpleDialog(
           title: const Text('Adicionar músicas à playlist'),
           children: [
             for (final playlistName in playlists)
               SimpleDialogOption(
-                onPressed: () => Navigator.pop(context, playlistName),
+                onPressed: () => Navigator.pop(dialogContext, playlistName),
                 child: Text(playlistName),
               ),
+            const Divider(),
             SimpleDialogOption(
-              onPressed: () =>
-                  Navigator.pop(context, _CreatePlaylistChoice.create),
+              onPressed: () => Navigator.pop(dialogContext, createSentinel),
               child: const Text('Criar nova playlist'),
             ),
           ],
         ),
       );
-      if (selection == _CreatePlaylistChoice.create && mounted) {
-        choice = await _createPlaylistName();
+      if (selection == createSentinel && mounted) {
+        choice = await showTextInputDialog(
+          context,
+          title: 'Nova playlist',
+          label: 'Nome da playlist',
+          confirmLabel: 'Criar',
+        );
       } else {
-        choice = selection as String?;
+        choice = selection;
       }
     }
 
@@ -243,32 +309,161 @@ class _LibraryScreenState extends State<LibraryScreen> {
       widget.controller.reportError(error);
     }
   }
+}
 
-  Future<String?> _createPlaylistName() async {
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Nova playlist'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: 'Nome da playlist'),
+class _SegmentPill extends StatelessWidget {
+  const _SegmentPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    borderRadius: BorderRadius.circular(999),
+    onTap: onTap,
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: selected
+            ? MusicPlayColors.neonPurple
+            : MusicPlayColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: selected
+              ? MusicPlayColors.electricViolet
+              : MusicPlayColors.electricViolet.withValues(alpha: 0.16),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancelar'),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: selected ? Colors.white : MusicPlayColors.textMuted,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          fontSize: 13,
+        ),
+      ),
+    ),
+  );
+}
+
+class _GroupedCollectionList extends StatelessWidget {
+  const _GroupedCollectionList({
+    required this.controller,
+    required this.tracks,
+    required this.byArtist,
+  });
+
+  final AppController controller;
+  final List<AudioTrack> tracks;
+  final bool byArtist;
+
+  @override
+  Widget build(BuildContext context) {
+    final grouped = <String, List<AudioTrack>>{};
+    for (final track in tracks) {
+      final key = byArtist ? track.artist : track.album;
+      (grouped[key] ??= <AudioTrack>[]).add(track);
+    }
+    final keys = grouped.keys.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      itemCount: keys.length,
+      itemBuilder: (context, index) {
+        final name = keys[index];
+        final items = grouped[name]!;
+        return Card(
+          child: ListTile(
+            leading: ArtworkTile(
+              track: items.first,
+              size: 48,
+              borderRadius: byArtist ? 24 : 12,
+            ),
+            title: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            subtitle: Text(
+              '${items.length} ${items.length == 1 ? 'música' : 'músicas'}',
+              style: const TextStyle(color: MusicPlayColors.textMuted),
+            ),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => _showGroupSheet(context, name, items),
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Criar'),
-          ),
-        ],
+        );
+      },
+    );
+  }
+
+  void _showGroupSheet(
+    BuildContext context,
+    String groupName,
+    List<AudioTrack> groupTracks,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => FractionallySizedBox(
+        heightFactor: 0.75,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      groupName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  FilledButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      controller.safePlayTrack(
+                        groupTracks.first,
+                        fromQueue: groupTracks,
+                      );
+                    },
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: const Text('Tocar'),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: groupTracks.length,
+                itemBuilder: (context, index) {
+                  final track = groupTracks[index];
+                  return TrackTile(
+                    controller: controller,
+                    track: track,
+                    onPlay: () =>
+                        controller.playTrack(track, fromQueue: groupTracks),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
-    controller.dispose();
-    return result;
   }
 }
 
@@ -293,7 +488,7 @@ class _EmptyLibrary extends StatelessWidget {
           Icon(
             denied ? Icons.folder_off_outlined : Icons.music_off_rounded,
             size: 52,
-            color: Theme.of(context).colorScheme.primary,
+            color: MusicPlayColors.electricViolet,
           ),
           const SizedBox(height: 14),
           Text(
@@ -309,14 +504,15 @@ class _EmptyLibrary extends StatelessWidget {
           Text(
             denied
                 ? 'Permita o acesso a arquivos de áudio para ler sua biblioteca.'
-                : 'Adicione arquivos de áudio ao dispositivo e atualize a biblioteca.',
+                : 'Baixe músicas na aba Busca ou Download para ouvi-las offline.',
             textAlign: TextAlign.center,
+            style: const TextStyle(color: MusicPlayColors.textMuted),
           ),
-          const SizedBox(height: 14),
-          FilledButton.icon(
+          const SizedBox(height: 16),
+          NeonPillButton(
+            label: denied ? 'Solicitar permissão' : 'Atualizar',
+            leadingIcon: Icons.refresh_rounded,
             onPressed: onRefresh,
-            icon: const Icon(Icons.refresh_rounded),
-            label: Text(denied ? 'Solicitar permissão' : 'Atualizar'),
           ),
         ],
       ),
@@ -325,5 +521,3 @@ class _EmptyLibrary extends StatelessWidget {
 }
 
 enum _LibrarySort { newestFirst, oldestFirst, titleAsc, titleDesc, artistAsc }
-
-enum _CreatePlaylistChoice { create }

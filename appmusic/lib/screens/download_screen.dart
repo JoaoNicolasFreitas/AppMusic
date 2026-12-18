@@ -5,28 +5,256 @@ import '../models/audio_track.dart';
 import '../models/download_job.dart';
 import '../models/download_preview.dart';
 import '../providers/app_controller.dart';
+import '../theme/music_play_theme.dart';
+import '../widgets/track_tile.dart';
+import 'library_screen.dart';
+import 'settings_screen.dart';
 
-class DownloadScreen extends StatefulWidget {
+class DownloadScreen extends StatelessWidget {
   const DownloadScreen({required this.controller, super.key});
 
   final AppController controller;
 
   @override
-  State<DownloadScreen> createState() => _DownloadScreenState();
+  Widget build(BuildContext context) {
+    final downloads = controller.downloadService;
+    return AnimatedBuilder(
+      animation: Listenable.merge([controller, downloads]),
+      builder: (context, _) {
+        final jobs = downloads.jobs;
+        final activeJobs = jobs
+            .where((job) => job.status != DownloadJobStatus.completed)
+            .toList()
+            .reversed
+            .toList();
+        final downloadedTracks = _resolveDownloadedTracks(jobs);
+
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Downloads',
+                    style: TextStyle(
+                      fontSize: 25,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Configurações',
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SettingsScreen(
+                        controller: controller,
+                        standalone: true,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.settings_outlined, size: 25),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _OfflineHeroCard(
+              onOpenDownloader: () => _openDownloaderSheet(context),
+            ),
+            if (activeJobs.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              const SectionHeader(title: 'Em andamento'),
+              for (final job in activeJobs)
+                _ActiveDownloadCard(
+                  job: job,
+                  onCancel: () => downloads.cancel(job.id),
+                  onRetry: () => downloads.retry(job.id),
+                  onRemove: () => downloads.remove(job.id),
+                ),
+            ],
+            const SizedBox(height: 26),
+            SectionHeader(
+              title: 'Músicas baixadas',
+              actionLabel: 'Ver mais',
+              onAction: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => LibraryScreen(
+                    controller: controller,
+                    standalone: true,
+                  ),
+                ),
+              ),
+            ),
+            if (downloadedTracks.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: MusicPlayColors.surfaceDark,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: MusicPlayColors.electricViolet.withValues(
+                      alpha: 0.16,
+                    ),
+                  ),
+                ),
+                child: const Text(
+                  'Nenhuma música baixada ainda. Toque em "Baixar Músicas" acima ou pesquise na aba Busca.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: MusicPlayColors.textMuted),
+                ),
+              )
+            else
+              for (final track in downloadedTracks)
+                TrackTile(
+                  controller: controller,
+                  track: track,
+                  showDownloadedBadge: true,
+                  compactPadding: true,
+                  onPlay: () => controller.playTrack(
+                    track,
+                    fromQueue: downloadedTracks,
+                  ),
+                ),
+          ],
+        );
+      },
+    );
+  }
+
+  List<AudioTrack> _resolveDownloadedTracks(List<DownloadJob> jobs) {
+    final trackById = <int, AudioTrack>{
+      for (final track in controller.tracks) track.id: track,
+    };
+    final ordered = <AudioTrack>[];
+    final seen = <int>{};
+
+    for (final job in jobs.reversed) {
+      if (job.status == DownloadJobStatus.completed && job.mediaId != null) {
+        final track = trackById[job.mediaId!];
+        if (track != null && seen.add(track.id)) {
+          ordered.add(track);
+        }
+      }
+    }
+
+    for (final track in controller.tracks) {
+      if (track.album.toLowerCase() == 'downloads' && seen.add(track.id)) {
+        ordered.add(track);
+      }
+    }
+
+    if (ordered.isEmpty) {
+      return controller.tracks.take(8).toList();
+    }
+    return ordered;
+  }
+
+  void _openDownloaderSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => _DownloaderBottomSheet(controller: controller),
+    );
+  }
 }
 
-class _DownloadScreenState extends State<DownloadScreen> {
-  final _urlController = TextEditingController();
-  final _titleController = TextEditingController();
-  bool _submitting = false;
+class _OfflineHeroCard extends StatelessWidget {
+  const _OfflineHeroCard({required this.onOpenDownloader});
+
+  final VoidCallback onOpenDownloader;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      children: [
+        GestureDetector(
+          onTap: onOpenDownloader,
+          child: Container(
+            width: 126,
+            height: 126,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                colors: [
+                  MusicPlayColors.neonPurple.withValues(alpha: 0.25),
+                  MusicPlayColors.voidBlack,
+                ],
+              ),
+              border: Border.all(
+                color: MusicPlayColors.electricViolet,
+                width: 2.6,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: MusicPlayColors.neonPurple.withValues(alpha: 0.46),
+                  blurRadius: 36,
+                  spreadRadius: 3,
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.download_rounded,
+              size: 56,
+              color: MusicPlayColors.electricViolet,
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        const Text(
+          'Suas músicas offline',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 21,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Baixe suas músicas favoritas\npara ouvir sem internet.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: MusicPlayColors.textMuted,
+            fontSize: 13.5,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 18),
+        NeonPillButton(
+          label: 'Baixar Músicas',
+          onPressed: onOpenDownloader,
+        ),
+      ],
+    ),
+  );
+}
+
+class _DownloaderBottomSheet extends StatefulWidget {
+  const _DownloaderBottomSheet({required this.controller});
+
+  final AppController controller;
+
+  @override
+  State<_DownloaderBottomSheet> createState() => _DownloaderBottomSheetState();
+}
+
+class _DownloaderBottomSheetState extends State<_DownloaderBottomSheet> {
+  final TextEditingController _urlController = TextEditingController();
+  final TextEditingController _titleController = TextEditingController();
   bool _resolving = false;
+  bool _submitting = false;
+  String? _errorText;
   DownloadPreview? _preview;
   DownloadAudioOption? _selectedOption;
 
   @override
   void initState() {
     super.initState();
-    _offerClipboardLink();
+    _checkClipboard();
   }
 
   @override
@@ -36,165 +264,41 @@ class _DownloadScreenState extends State<DownloadScreen> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final downloads = widget.controller.downloadService;
-    return AnimatedBuilder(
-      animation: downloads,
-      builder: (context, _) {
-        final jobs = downloads.jobs;
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-          children: [
-            Text('Nova música', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 10),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    TextField(
-                      controller: _urlController,
-                      keyboardType: TextInputType.url,
-                      autofillHints: const [AutofillHints.url],
-                      textInputAction: TextInputAction.next,
-                      decoration: InputDecoration(
-                        labelText: 'Link ou ID do vídeo',
-                        hintText: 'Cole o link do YouTube ou arquivo direto',
-                        prefixIcon: const Icon(Icons.link_rounded),
-                        helperText:
-                            'Vídeos públicos do YouTube (ou ID) ou links diretos de áudio.',
-                        suffixIcon: IconButton(
-                          tooltip: 'Colar link',
-                          onPressed: _pasteLink,
-                          icon: const Icon(Icons.paste_rounded),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: _titleController,
-                      textInputAction: TextInputAction.done,
-                      decoration: const InputDecoration(
-                        labelText: 'Título personalizado (opcional)',
-                        prefixIcon: Icon(Icons.title_rounded),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    if (_preview != null) _PreviewCard(preview: _preview!),
-                    if (_preview?.options.isNotEmpty == true) ...[
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
-                        isExpanded: true,
-                        initialValue: _selectedOption?.id,
-                        decoration: const InputDecoration(
-                          labelText: 'Formato / Resolução',
-                        ),
-                        items: _preview!.options
-                            .map(
-                              (option) => DropdownMenuItem(
-                                value: option.id,
-                                child: Text(
-                                  option.label,
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                ),
-                              ),
-                            )
-                            .toList(growable: false),
-                        onChanged: (id) => setState(() {
-                          _selectedOption = _preview!.options
-                              .where((option) => option.id == id)
-                              .firstOrNull;
-                        }),
-                      ),
-                    ],
-                    const SizedBox(height: 14),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: FilledButton.icon(
-                        onPressed: _submitting || _resolving
-                            ? null
-                            : _preview == null
-                            ? _resolve
-                            : _addDownload,
-                        icon: _submitting || _resolving
-                            ? const SizedBox.square(
-                                dimension: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Icon(
-                                _preview == null
-                                    ? Icons.search_rounded
-                                    : Icons.download_rounded,
-                              ),
-                        label: Text(
-                          _preview == null ? 'Consultar link' : 'Baixar agora',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Fila e histórico',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-                TextButton(
-                  onPressed:
-                      jobs.any(
-                        (job) => job.status == DownloadJobStatus.completed,
-                      )
-                      ? downloads.clearCompleted
-                      : null,
-                  child: const Text('Limpar concluídos'),
-                ),
-              ],
-            ),
-            if (jobs.isEmpty)
-              const Card(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('Nenhum download realizado.'),
-                ),
-              )
-            else
-              for (final job in jobs.reversed)
-                _DownloadTile(
-                  job: job,
-                  controller: widget.controller,
-                  onCancel: () => downloads.cancel(job.id),
-                  onRetry: () => downloads.retry(job.id),
-                  onRemove: () => downloads.remove(job.id),
-                ),
-          ],
-        );
-      },
-    );
+  Future<void> _checkClipboard() async {
+    try {
+      final clip = await Clipboard.getData(Clipboard.kTextPlain);
+      final value = clip?.text?.trim() ?? '';
+      if (value.isNotEmpty &&
+          widget.controller.downloadService.supportsSource(value) &&
+          mounted &&
+          _urlController.text.isEmpty) {
+        setState(() => _urlController.text = value);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _pasteFromClipboard() async {
+    final clip = await Clipboard.getData(Clipboard.kTextPlain);
+    final value = clip?.text?.trim() ?? '';
+    if (value.isNotEmpty && mounted) {
+      setState(() {
+        _urlController.text = value;
+        _errorText = null;
+      });
+    }
   }
 
   Future<void> _resolve() async {
     final text = _urlController.text.trim();
     if (text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Informe uma URL do YouTube ou link direto.'),
-          duration: Duration(seconds: 4),
-        ),
+      setState(
+        () => _errorText = 'Cole um link do YouTube ou arquivo direto.',
       );
       return;
     }
-
     setState(() {
       _resolving = true;
+      _errorText = null;
       _preview = null;
       _selectedOption = null;
     });
@@ -207,210 +311,273 @@ class _DownloadScreenState extends State<DownloadScreen> {
       });
     } catch (error) {
       if (!mounted) return;
-      var message = error.toString();
-      if (message.startsWith('Exception: ')) {
-        message = message.substring(11);
-      } else if (message.startsWith('StateError: ')) {
-        message = message.substring(12);
-      } else if (message.startsWith('ArgumentError: ')) {
-        message = message.substring(15);
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          duration: const Duration(seconds: 5),
-        ),
-      );
+      setState(() => _errorText = '$error');
     } finally {
       if (mounted) setState(() => _resolving = false);
     }
   }
 
-  Future<void> _addDownload() async {
-    final option = _selectedOption;
+  Future<void> _enqueue() async {
     final preview = _preview;
-    if (option == null || preview == null) return;
-    setState(() => _submitting = true);
+    final option = _selectedOption;
+    if (preview == null || option == null) return;
+    setState(() {
+      _submitting = true;
+      _errorText = null;
+    });
     try {
       await widget.controller.downloadService.enqueue(
         preview.sourceUrl,
         option,
         title: _titleController.text.trim().isEmpty
             ? preview.title
-            : _titleController.text,
+            : _titleController.text.trim(),
         artist: preview.artist,
         artworkUrl: preview.artworkUrl,
       );
-      _urlController.clear();
-      _titleController.clear();
-      setState(() {
-        _preview = null;
-        _selectedOption = null;
-      });
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Download adicionado: "${preview.title}"')),
+      );
     } catch (error) {
       if (!mounted) return;
-      var message = error.toString();
-      if (message.startsWith('Exception: ')) {
-        message = message.substring(11);
-      } else if (message.startsWith('StateError: ')) {
-        message = message.substring(12);
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          duration: const Duration(seconds: 5),
-        ),
-      );
+      setState(() => _errorText = '$error');
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
   }
 
-  Future<void> _offerClipboardLink() async {
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    if (!mounted) return;
-    final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
-    final value = clipboard?.text?.trim() ?? '';
-    final resolver = widget.controller.downloadService;
-    if (value.isEmpty || !resolver.supportsSource(value) || !mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text(
-          'Um link compatível foi encontrado na área de transferência.',
-        ),
-        action: SnackBarAction(
-          label: 'Colar',
-          onPressed: () => _urlController.text = value,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _pasteLink() async {
-    final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
-    final value = clipboard?.text?.trim() ?? '';
-    if (value.isNotEmpty) _urlController.text = value;
-  }
-}
-
-class _PreviewCard extends StatelessWidget {
-  const _PreviewCard({required this.preview});
-
-  final DownloadPreview preview;
-
   @override
-  Widget build(BuildContext context) {
-    final duration = preview.duration;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: preview.artworkUrl == null
-                  ? const SizedBox(
-                      width: 92,
-                      height: 92,
-                      child: Icon(Icons.music_note_rounded),
-                    )
-                  : Image.network(
-                      preview.artworkUrl!,
-                      width: 92,
-                      height: 92,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const SizedBox(
-                        width: 92,
-                        height: 92,
-                        child: Icon(Icons.music_note_rounded),
-                      ),
-                    ),
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(
+      20,
+      0,
+      20,
+      MediaQuery.viewInsetsOf(context).bottom + 24,
+    ),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Baixar música por link',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Cole o link ou ID do YouTube (ou link direto de áudio) para salvar com capa automática.',
+            style: TextStyle(color: MusicPlayColors.textMuted, fontSize: 13),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _urlController,
+            keyboardType: TextInputType.url,
+            decoration: InputDecoration(
+              labelText: 'Link ou ID do vídeo',
+              hintText: 'https://youtu.be/...',
+              prefixIcon: const Icon(Icons.link_rounded),
+              errorText: _errorText,
+              suffixIcon: IconButton(
+                tooltip: 'Colar',
+                onPressed: _pasteFromClipboard,
+                icon: const Icon(Icons.paste_rounded),
+              ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            onChanged: (_) {
+              if (_preview != null || _errorText != null) {
+                setState(() {
+                  _preview = null;
+                  _selectedOption = null;
+                  _errorText = null;
+                });
+              }
+            },
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _titleController,
+            decoration: const InputDecoration(
+              labelText: 'Título personalizado (opcional)',
+              prefixIcon: Icon(Icons.title_rounded),
+            ),
+          ),
+          if (_preview != null) ...[
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: MusicPlayColors.surfaceElevated,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
                 children: [
-                  Text(
-                    preview.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: _preview!.artworkUrl == null
+                        ? const SizedBox(
+                            width: 68,
+                            height: 68,
+                            child: Icon(Icons.music_note_rounded),
+                          )
+                        : Image.network(
+                            _preview!.artworkUrl!,
+                            width: 68,
+                            height: 68,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const SizedBox(
+                                  width: 68,
+                                  height: 68,
+                                  child: Icon(Icons.music_note_rounded),
+                                ),
+                          ),
                   ),
-                  if (preview.artist != null) ...[
-                    const SizedBox(height: 4),
-                    Text(
-                      preview.artist!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _preview!.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        if (_preview!.artist != null)
+                          Text(
+                            _preview!.artist!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: MusicPlayColors.textMuted,
+                              fontSize: 13,
+                            ),
+                          ),
+                      ],
                     ),
-                  ],
-                  if (duration != null) ...[
-                    const SizedBox(height: 6),
-                    Text(_formatDuration(duration)),
-                  ],
+                  ),
                 ],
               ),
             ),
+            if (_preview!.options.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                isExpanded: true,
+                initialValue: _selectedOption?.id,
+                decoration: const InputDecoration(
+                  labelText: 'Formato / Qualidade',
+                ),
+                items: [
+                  for (final opt in _preview!.options)
+                    DropdownMenuItem(
+                      value: opt.id,
+                      child: Text(
+                        opt.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (id) => setState(() {
+                  _selectedOption = _preview!.options
+                      .where((opt) => opt.id == id)
+                      .firstOrNull;
+                }),
+              ),
+            ],
           ],
-        ),
+          const SizedBox(height: 18),
+          NeonPillButton(
+            label: _resolving
+                ? 'Consultando...'
+                : _submitting
+                ? 'Iniciando...'
+                : _preview == null
+                ? 'Consultar link'
+                : 'Baixar agora',
+            leadingIcon: _preview == null
+                ? Icons.search_rounded
+                : Icons.download_rounded,
+            expanded: true,
+            onPressed: (_resolving || _submitting)
+                ? null
+                : (_preview == null ? _resolve : _enqueue),
+          ),
+        ],
       ),
-    );
-  }
-
-  String _formatDuration(Duration duration) {
-    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final hours = duration.inHours;
-    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
-  }
+    ),
+  );
 }
 
-class _DownloadTile extends StatelessWidget {
-  const _DownloadTile({
+class _ActiveDownloadCard extends StatelessWidget {
+  const _ActiveDownloadCard({
     required this.job,
-    required this.controller,
     required this.onCancel,
     required this.onRetry,
     required this.onRemove,
   });
 
   final DownloadJob job;
-  final AppController controller;
   final VoidCallback onCancel;
   final VoidCallback onRetry;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
-    final statusLabel = switch (job.status) {
-      DownloadJobStatus.queued => 'Na fila',
-      DownloadJobStatus.running => 'Baixando',
-      DownloadJobStatus.paused => 'Pausado',
-      DownloadJobStatus.completed => 'Concluído',
-      DownloadJobStatus.failed => 'Falhou',
-      DownloadJobStatus.cancelled => 'Cancelado',
-    };
     final canCancel =
         job.status == DownloadJobStatus.running ||
         job.status == DownloadJobStatus.queued;
     final canRetry =
         job.status == DownloadJobStatus.failed ||
         job.status == DownloadJobStatus.cancelled;
-    final canPlay =
-        job.status == DownloadJobStatus.completed && job.mediaId != null;
+
+    final statusLabel = switch (job.status) {
+      DownloadJobStatus.queued => 'Na fila',
+      DownloadJobStatus.running =>
+        'Baixando ${(job.progress * 100).toStringAsFixed(0)}%',
+      DownloadJobStatus.paused => 'Pausado',
+      DownloadJobStatus.completed => 'Concluído',
+      DownloadJobStatus.failed => 'Falhou',
+      DownloadJobStatus.cancelled => 'Cancelado',
+    };
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: SizedBox.square(
+                    dimension: 48,
+                    child: job.artworkUrl != null
+                        ? Image.network(
+                            job.artworkUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const ColoredBox(
+                                  color: MusicPlayColors.surfaceElevated,
+                                  child: Icon(
+                                    Icons.music_note_rounded,
+                                    color: MusicPlayColors.electricViolet,
+                                  ),
+                                ),
+                          )
+                        : const ColoredBox(
+                            color: MusicPlayColors.surfaceElevated,
+                            child: Icon(
+                              Icons.music_note_rounded,
+                              color: MusicPlayColors.electricViolet,
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,21 +586,18 @@ class _DownloadTile extends StatelessWidget {
                         job.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
-                      const SizedBox(height: 2),
                       Text(
                         statusLabel,
-                        style: Theme.of(context).textTheme.bodySmall,
+                        style: const TextStyle(
+                          color: MusicPlayColors.textMuted,
+                          fontSize: 12.5,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                if (canPlay)
-                  IconButton(
-                    tooltip: 'Reproduzir',
-                    onPressed: () => _play(context),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                  ),
                 if (canRetry)
                   IconButton(
                     tooltip: 'Tentar novamente',
@@ -448,7 +612,7 @@ class _DownloadTile extends StatelessWidget {
                   )
                 else
                   IconButton(
-                    tooltip: 'Excluir do histórico',
+                    tooltip: 'Remover',
                     onPressed: onRemove,
                     icon: const Icon(Icons.delete_outline_rounded),
                   ),
@@ -456,71 +620,31 @@ class _DownloadTile extends StatelessWidget {
             ),
             if (job.status == DownloadJobStatus.running ||
                 job.status == DownloadJobStatus.paused) ...[
-              const SizedBox(height: 8),
-              LinearProgressIndicator(value: job.progress),
-              const SizedBox(height: 6),
-              Text(
-                _progressText(job),
-                style: Theme.of(context).textTheme.bodySmall,
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: job.progress > 0 ? job.progress : null,
+                  minHeight: 5,
+                  color: MusicPlayColors.electricViolet,
+                  backgroundColor: MusicPlayColors.surfaceElevated,
+                ),
               ),
             ],
             if (job.error?.isNotEmpty == true)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   job.error!,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: Theme.of(context).colorScheme.error),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.error,
+                    fontSize: 12,
+                  ),
                 ),
               ),
           ],
         ),
       ),
     );
-  }
-
-  Future<void> _play(BuildContext context) async {
-    var track = _findTrack(controller.tracks);
-    if (track == null) {
-      await controller.refreshLibrary();
-      track = _findTrack(controller.tracks);
-      if (track == null) return;
-    }
-    await controller.playTrack(track);
-  }
-
-  AudioTrack? _findTrack(List<AudioTrack> tracks) {
-    for (final track in tracks) {
-      if (track.id == job.mediaId) return track;
-    }
-    return null;
-  }
-
-  String _progressText(DownloadJob job) {
-    final downloaded = _formatBytes(job.bytesDownloaded);
-    if (job.totalBytes == null) return downloaded;
-    final total = _formatBytes(job.totalBytes!);
-    final percent = (job.progress * 100).toStringAsFixed(0);
-    final speed = job.speedBytesPerSecond > 0
-        ? ' · ${_formatBytes(job.speedBytesPerSecond)}/s'
-        : '';
-    final remaining = job.remainingSeconds;
-    final eta = remaining == null
-        ? ''
-        : ' · ${_formatEta(Duration(seconds: remaining))} restante';
-    return '$downloaded / $total · $percent%$speed$eta';
-  }
-
-  String _formatEta(Duration duration) {
-    final hours = duration.inHours;
-    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
-  }
-
-  String _formatBytes(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    return '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
   }
 }

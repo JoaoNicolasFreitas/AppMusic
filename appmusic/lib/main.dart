@@ -3,13 +3,24 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'app.dart';
+import 'screens/splash_screen.dart';
 import 'services/music_audio_handler.dart';
+import 'theme/music_play_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+      systemNavigationBarColor: MusicPlayColors.surfaceDark,
+      systemNavigationBarIconBrightness: Brightness.light,
+    ),
+  );
   runApp(const AppMusicBootstrap());
 }
 
@@ -75,74 +86,10 @@ class _AppMusicBootstrapState extends State<AppMusicBootstrap> {
         startupWarning: _startupWarning,
       );
     }
-    return const _StartupScreen();
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: MusicPlayTheme.dark(),
+      home: const MusicPlaySplashScreen(),
+    );
   }
-}
-
-class _StartupScreen extends StatelessWidget {
-  const _StartupScreen();
-
-  @override
-  Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: const Color(0xFF0B0B0F),
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF9B7BFF),
-        brightness: Brightness.dark,
-      ),
-    ),
-    home: Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 82,
-              height: 82,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFB69AFF), Color(0xFF7954E8)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(26),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF9B7BFF).withValues(alpha: .28),
-                    blurRadius: 28,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: const Icon(
-                Icons.graphic_eq_rounded,
-                size: 44,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 22),
-            Text(
-              'AppMusic',
-              style: Theme.of(context).textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.5),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Preparando sua biblioteca',
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: Colors.white60),
-            ),
-            const SizedBox(height: 24),
-            const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }

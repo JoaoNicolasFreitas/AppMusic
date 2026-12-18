@@ -7,20 +7,26 @@ import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.util.Size
-import java.io.ByteArrayOutputStream
-import java.io.File
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.concurrent.Executors
 
 class MainActivity : AudioServiceActivity() {
     private var downloadManagerBridge: DownloadManagerBridge? = null
+    private val ioExecutor = Executors.newFixedThreadPool(3)
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val channelName = "appmusic/media_deletion"
     private val deleteRequestCode = 9471
     private var pendingDeleteUri: Uri? = null
+    private var pendingDeleteMediaId: Long? = null
     private var pendingDeleteResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -29,10 +35,15 @@ class MainActivity : AudioServiceActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "querySongs" -> {
-                        try {
-                            result.success(querySongs())
-                        } catch (error: Exception) {
-                            result.error("media_query_failed", error.message, null)
+                        ioExecutor.execute {
+                            try {
+                                val songs = querySongs()
+                                mainHandler.post { result.success(songs) }
+                            } catch (error: Exception) {
+                                mainHandler.post {
+                                    result.error("media_query_failed", error.message, null)
+                                }
+                            }
                         }
                     }
                     "getArtwork" -> {
@@ -40,10 +51,15 @@ class MainActivity : AudioServiceActivity() {
                         if (mediaId == null) {
                             result.error("invalid_id", "Identificador de mídia inválido.", null)
                         } else {
-                            try {
-                                result.success(queryArtwork(mediaId))
-                            } catch (error: Exception) {
-                                result.error("artwork_query_failed", error.message, null)
+                            ioExecutor.execute {
+                                try {
+                                    val bytes = queryArtwork(mediaId)
+                                    mainHandler.post { result.success(bytes) }
+                                } catch (error: Exception) {
+                                    mainHandler.post {
+                                        result.error("artwork_query_failed", error.message, null)
+                                    }
+                                }
                             }
                         }
                     }
@@ -80,6 +96,11 @@ class MainActivity : AudioServiceActivity() {
         downloadManagerBridge?.detach()
         downloadManagerBridge = null
         super.detachFromFlutterEngine()
+    }
+
+    override fun onDestroy() {
+        ioExecutor.shutdownNow()
+        super.onDestroy()
     }
 
     private fun querySongs(): List<Map<String, Any?>> {
@@ -119,6 +140,12 @@ class MainActivity : AudioServiceActivity() {
 
                 val id = cursor.getLong(idColumn)
                 val uri = ContentUris.withAppendedId(audioCollection(), id)
+                val cachedArtwork = File(applicationContext.filesDir, "artwork_$id.jpg")
+                val artworkUri = if (cachedArtwork.exists() && cachedArtwork.length() > 0) {
+                    Uri.fromFile(cachedArtwork).toString()
+                } else {
+                    null
+                }
                 rows.add(
                     mapOf(
                         "id" to id,
@@ -128,7 +155,8 @@ class MainActivity : AudioServiceActivity() {
                         "album" to cursor.getString(albumColumn),
                         "duration" to cursor.getLong(durationColumn),
                         "dateAdded" to cursor.getLong(dateAddedColumn),
-                        "displayName" to displayName
+                        "displayName" to displayName,
+                        "artworkUri" to artworkUri
                     )
                 )
             }
@@ -148,15 +176,19 @@ class MainActivity : AudioServiceActivity() {
         val mediaUri = ContentUris.withAppendedId(audioCollection(), mediaId)
 
         // 2. Tenta extrair a capa embutida no arquivo diretamente via MediaMetadataRetriever (ID3 / MP4 tags)
+        val retriever = MediaMetadataRetriever()
         try {
-            val retriever = MediaMetadataRetriever()
             retriever.setDataSource(applicationContext, mediaUri)
             val picture = retriever.embeddedPicture
-            retriever.release()
             if (picture != null && picture.isNotEmpty()) {
                 return picture
             }
-        } catch (_: Exception) {}
+        } catch (_: Exception) {
+        } finally {
+            try {
+                retriever.release()
+            } catch (_: Exception) {}
+        }
 
         // 3. Se não encontrou, tenta via ContentResolver.loadThumbnail (Android 10+)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -192,14 +224,10 @@ class MainActivity : AudioServiceActivity() {
         }
 
     private fun deleteAudio(mediaId: Long, result: MethodChannel.Result) {
-        try {
-            val cachedArtwork = File(applicationContext.filesDir, "artwork_$mediaId.jpg")
-            if (cachedArtwork.exists()) cachedArtwork.delete()
-        } catch (_: Exception) {}
-
         val uri = ContentUris.withAppendedId(audioCollection(), mediaId)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            pendingDeleteMediaId = mediaId
             pendingDeleteResult = result
             try {
                 val request = MediaStore.createDeleteRequest(contentResolver, listOf(uri))
@@ -212,6 +240,7 @@ class MainActivity : AudioServiceActivity() {
                     0
                 )
             } catch (error: Exception) {
+                pendingDeleteMediaId = null
                 pendingDeleteResult = null
                 result.error("delete_request_failed", error.message, null)
             }
@@ -219,9 +248,14 @@ class MainActivity : AudioServiceActivity() {
         }
 
         try {
-            result.success(contentResolver.delete(uri, null, null) > 0)
+            val deleted = contentResolver.delete(uri, null, null) > 0
+            if (deleted) {
+                deleteCachedArtwork(mediaId)
+            }
+            result.success(deleted)
         } catch (error: RecoverableSecurityException) {
             pendingDeleteUri = uri
+            pendingDeleteMediaId = mediaId
             pendingDeleteResult = result
             try {
                 startIntentSenderForResult(
@@ -234,12 +268,20 @@ class MainActivity : AudioServiceActivity() {
                 )
             } catch (launchError: Exception) {
                 pendingDeleteUri = null
+                pendingDeleteMediaId = null
                 pendingDeleteResult = null
                 result.error("delete_request_failed", launchError.message, null)
             }
         } catch (error: Exception) {
             result.error("delete_failed", error.message, null)
         }
+    }
+
+    private fun deleteCachedArtwork(mediaId: Long) {
+        try {
+            val cachedArtwork = File(applicationContext.filesDir, "artwork_$mediaId.jpg")
+            if (cachedArtwork.exists()) cachedArtwork.delete()
+        } catch (_: Exception) {}
     }
 
     @Deprecated("Deprecated in Android")
@@ -249,12 +291,18 @@ class MainActivity : AudioServiceActivity() {
 
         val result = pendingDeleteResult ?: return
         val uri = pendingDeleteUri
+        val mediaId = pendingDeleteMediaId
         pendingDeleteResult = null
         pendingDeleteUri = null
+        pendingDeleteMediaId = null
 
         if (resultCode != RESULT_OK) {
             result.success(false)
             return
+        }
+
+        if (mediaId != null) {
+            deleteCachedArtwork(mediaId)
         }
 
         if (uri == null) {

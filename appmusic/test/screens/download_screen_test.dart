@@ -8,6 +8,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:appmusic/models/download_job.dart';
 import 'package:appmusic/providers/app_controller.dart';
 import 'package:appmusic/screens/download_screen.dart';
+import 'package:appmusic/theme/music_play_theme.dart';
 
 import '../support/fakes.dart';
 
@@ -30,10 +31,14 @@ void main() {
     clipboardText = null;
   });
 
-  Future<void> pumpScreen(WidgetTester tester) async {
+  tearDown(() => controller.dispose());
+
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    bool openSheet = false,
+  }) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
-      // Área de transferência vazia: o Android responde null.
       (call) async =>
           call.method == 'Clipboard.getData' && clipboardText != null
           ? {'text': clipboardText}
@@ -41,11 +46,15 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        theme: MusicPlayTheme.dark(),
         home: Scaffold(body: DownloadScreen(controller: controller)),
       ),
     );
-    // A tela espera 300 ms antes de olhar a área de transferência.
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    if (openSheet) {
+      await tester.tap(find.text('Baixar Músicas'));
+      await tester.pumpAndSettle();
+    }
   }
 
   Finder urlField() => find.widgetWithText(TextField, 'Link ou ID do vídeo');
@@ -53,13 +62,13 @@ void main() {
       find.widgetWithText(TextField, 'Título personalizado (opcional)');
 
   testWidgets('asking without a link shows a hint', (tester) async {
-    await pumpScreen(tester);
+    await pumpScreen(tester, openSheet: true);
 
     await tester.tap(find.text('Consultar link'));
     await tester.pump();
 
     expect(
-      find.text('Informe uma URL do YouTube ou link direto.'),
+      find.text('Cole um link do YouTube ou arquivo direto.'),
       findsOneWidget,
     );
     expect(find.text('Baixar agora'), findsNothing);
@@ -68,8 +77,7 @@ void main() {
   testWidgets('a direct link shows a preview and then downloads', (
     tester,
   ) async {
-    // F-30
-    await pumpScreen(tester);
+    await pumpScreen(tester, openSheet: true);
     await tester.enterText(urlField(), 'https://cdn.example.com/Bossa.mp3');
 
     await tester.tap(find.text('Consultar link'));
@@ -85,12 +93,10 @@ void main() {
     expect(queued.sourceUrl, 'https://cdn.example.com/Bossa.mp3');
     expect(queued.title, 'Bossa');
     expect(queued.option.extension, 'mp3');
-    expect(tester.widget<TextField>(urlField()).controller!.text, isEmpty);
-    expect(find.text('Consultar link'), findsOneWidget);
   });
 
   testWidgets('a custom title replaces the preview title', (tester) async {
-    await pumpScreen(tester);
+    await pumpScreen(tester, openSheet: true);
     await tester.enterText(urlField(), 'https://cdn.example.com/Bossa.mp3');
     await tester.enterText(titleField(), 'Meu nome');
 
@@ -103,36 +109,25 @@ void main() {
   });
 
   testWidgets('an invalid link shows the resolver message', (tester) async {
-    await pumpScreen(tester);
+    await pumpScreen(tester, openSheet: true);
     await tester.enterText(urlField(), 'isso não é link');
 
     await tester.tap(find.text('Consultar link'));
     await tester.pumpAndSettle();
 
     expect(
-      find.text(
-        'Invalid argument(s): Informe uma URL do YouTube (ou ID do vídeo) ou link direto válido.',
+      find.textContaining(
+        'Informe uma URL do YouTube (ou ID do vídeo) ou link direto válido.',
       ),
       findsOneWidget,
     );
   });
 
-  testWidgets('a compatible link in the clipboard can be pasted', (
+  testWidgets('a compatible link in the clipboard pre-fills the sheet field', (
     tester,
   ) async {
-    // F-31
     clipboardText = 'https://youtu.be/dQw4w9WgXcQ';
-    await pumpScreen(tester);
-
-    expect(
-      find.text('Um link compatível foi encontrado na área de transferência.'),
-      findsOneWidget,
-    );
-    await tester.pump(
-      const Duration(seconds: 1),
-    ); // termina a animação de entrada
-    await tester.tap(find.text('Colar'));
-    await tester.pump();
+    await pumpScreen(tester, openSheet: true);
 
     expect(
       tester.widget<TextField>(urlField()).controller!.text,
@@ -140,24 +135,27 @@ void main() {
     );
   });
 
-  testWidgets('unrelated clipboard text is not offered', (tester) async {
+  testWidgets('unrelated clipboard text is not auto-filled', (tester) async {
     clipboardText = 'lista de compras';
-    await pumpScreen(tester);
+    await pumpScreen(tester, openSheet: true);
 
-    expect(find.text('Colar'), findsNothing);
+    expect(tester.widget<TextField>(urlField()).controller!.text, isEmpty);
   });
 
   testWidgets('empty history says no downloads yet', (tester) async {
     await pumpScreen(tester);
 
-    expect(find.text('Nenhum download realizado.'), findsOneWidget);
+    expect(find.text('Suas músicas offline'), findsOneWidget);
+    expect(
+      find.textContaining('Nenhuma música baixada ainda.'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('history shows status, error and the right actions', (
+  testWidgets('active queue shows status, error and retry/cancel actions', (
     tester,
   ) async {
     downloads.emit([
-      job(1, status: DownloadJobStatus.completed, mediaId: 9),
       DownloadJob(
         id: 2,
         sourceUrl: 'https://example.com/2.mp3',
@@ -171,7 +169,6 @@ void main() {
     ]);
     await pumpScreen(tester);
 
-    expect(find.text('Concluído'), findsOneWidget);
     expect(find.text('Falhou'), findsOneWidget);
     expect(find.text('Na fila'), findsOneWidget);
     expect(
@@ -181,9 +178,8 @@ void main() {
 
     await tester.tap(find.byTooltip('Tentar novamente'));
     await tester.tap(find.byTooltip('Cancelar'));
-    await tester.tap(find.text('Limpar concluídos'));
     await tester.pump();
 
-    expect(downloads.actions, ['retry 2', 'cancel 3', 'clearCompleted']);
+    expect(downloads.actions, ['retry 2', 'cancel 3']);
   });
 }

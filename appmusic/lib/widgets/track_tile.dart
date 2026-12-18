@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models/audio_track.dart';
 import '../providers/app_controller.dart';
+import '../theme/music_play_theme.dart';
 import 'artwork_tile.dart';
+import 'text_input_dialog.dart';
 
 class TrackTile extends StatelessWidget {
   const TrackTile({
@@ -13,6 +15,9 @@ class TrackTile extends StatelessWidget {
     this.selectionMode = false,
     this.isSelected = false,
     this.onToggleSelected,
+    this.showDownloadedBadge = false,
+    this.subtitleOverride,
+    this.compactPadding = false,
     super.key,
   });
 
@@ -23,6 +28,9 @@ class TrackTile extends StatelessWidget {
   final bool selectionMode;
   final bool isSelected;
   final VoidCallback? onToggleSelected;
+  final bool showDownloadedBadge;
+  final String? subtitleOverride;
+  final bool compactPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -32,36 +40,92 @@ class TrackTile extends StatelessWidget {
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
-                tooltip: isFavorite
-                    ? 'Remover dos favoritos'
-                    : 'Adicionar aos favoritos',
-                onPressed: () =>
-                    _run(context, () => controller.toggleFavorite(track)),
-                icon: Icon(
-                  isFavorite
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  color: isFavorite
-                      ? Theme.of(context).colorScheme.primary
-                      : null,
+              if (showDownloadedBadge)
+                Container(
+                  width: 26,
+                  height: 26,
+                  margin: const EdgeInsets.only(right: 4),
+                  decoration: const BoxDecoration(
+                    color: MusicPlayColors.neonPurple,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.check_rounded,
+                    size: 16,
+                    color: Colors.white,
+                  ),
                 ),
-              ),
               PopupMenuButton<_TrackAction>(
                 tooltip: 'Mais opções',
+                icon: const Icon(
+                  Icons.more_vert_rounded,
+                  color: MusicPlayColors.textMuted,
+                ),
                 onSelected: (action) => _handleAction(context, action),
                 itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: _TrackAction.play,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.play_arrow_rounded),
+                      title: Text('Reproduzir agora'),
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: _TrackAction.enqueue,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.queue_play_next_rounded),
+                      title: Text('Adicionar à fila'),
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: _TrackAction.favorite,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        isFavorite
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        color: isFavorite
+                            ? MusicPlayColors.electricViolet
+                            : null,
+                      ),
+                      title: Text(
+                        isFavorite
+                            ? 'Remover dos favoritos'
+                            : 'Adicionar aos favoritos',
+                      ),
+                    ),
+                  ),
                   PopupMenuItem(
                     value: _TrackAction.playlist,
-                    child: Text(
-                      playlistName == null
-                          ? 'Adicionar à playlist'
-                          : 'Remover da playlist',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        playlistName == null
+                            ? Icons.playlist_add_rounded
+                            : Icons.playlist_remove_rounded,
+                      ),
+                      title: Text(
+                        playlistName == null
+                            ? 'Adicionar à playlist'
+                            : 'Remover da playlist',
+                      ),
                     ),
                   ),
                   const PopupMenuItem(
                     value: _TrackAction.delete,
-                    child: Text('Excluir do dispositivo'),
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.delete_outline_rounded),
+                      title: Text('Excluir do dispositivo'),
+                    ),
                   ),
                 ],
               ),
@@ -69,18 +133,34 @@ class TrackTile extends StatelessWidget {
           );
 
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 3),
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: compactPadding ? 4 : 16,
+        vertical: 3,
+      ),
       leading: selectionMode
           ? Checkbox(
               value: isSelected,
+              activeColor: MusicPlayColors.neonPurple,
               onChanged: (_) => onToggleSelected?.call(),
             )
-          : ArtworkTile(track: track, size: 52),
-      title: Text(track.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(
-        '${track.artist} · ${_formatDuration(track.duration)}',
+          : ArtworkTile(track: track, size: 52, borderRadius: 14),
+      title: Text(
+        track.title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+      ),
+      subtitle: Text(
+        subtitleOverride ??
+            (track.duration > Duration.zero
+                ? '${track.artist} · ${_formatDuration(track.duration)}'
+                : track.artist),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: MusicPlayColors.textMuted,
+          fontSize: 13,
+        ),
       ),
       onTap: () {
         if (selectionMode) {
@@ -94,47 +174,135 @@ class TrackTile extends StatelessWidget {
   }
 
   Future<void> _handleAction(BuildContext context, _TrackAction action) async {
-    if (action == _TrackAction.playlist) {
-      if (playlistName != null) {
-        await _run(
-          context,
-          () => controller.toggleTrackInPlaylist(playlistName!, track),
-        );
-        return;
-      }
-      await _choosePlaylist(context);
-    } else {
-      await _confirmDelete(context);
+    switch (action) {
+      case _TrackAction.play:
+        await _run(context, onPlay);
+      case _TrackAction.enqueue:
+        await _run(context, () async {
+          await controller.enqueueTrack(track);
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('"${track.title}" adicionada à fila.')),
+            );
+          }
+        });
+      case _TrackAction.favorite:
+        await _run(context, () => controller.toggleFavorite(track));
+      case _TrackAction.playlist:
+        if (playlistName != null) {
+          await _run(
+            context,
+            () => controller.toggleTrackInPlaylist(playlistName!, track),
+          );
+          return;
+        }
+        await _choosePlaylist(context);
+      case _TrackAction.delete:
+        await _confirmDelete(context);
     }
   }
 
   Future<void> _choosePlaylist(BuildContext context) async {
     final playlists = controller.catalog.playlists.keys.toList();
     if (playlists.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Crie uma playlist primeiro.')),
+      final createdName = await showTextInputDialog(
+        context,
+        title: 'Nova playlist',
+        label: 'Nome da playlist',
+        confirmLabel: 'Criar',
       );
+      if (createdName == null || !context.mounted) return;
+      await _run(context, () async {
+        await controller.createPlaylist(createdName);
+        await controller.addTrackToPlaylist(createdName, track);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Adicionada à playlist "$createdName".')),
+          );
+        }
+      });
       return;
     }
+
+    const createSentinel = '__create_new_playlist__';
     final chosen = await showDialog<String>(
       context: context,
-      builder: (context) => SimpleDialog(
+      builder: (dialogContext) => SimpleDialog(
         title: const Text('Adicionar à playlist'),
         children: [
           for (final name in playlists)
             SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, name),
-              child: Text(name),
+              onPressed: () => Navigator.pop(dialogContext, name),
+              child: Row(
+                children: [
+                  Icon(
+                    (controller.catalog.playlists[name] ?? const []).contains(
+                          '${track.id}',
+                        )
+                        ? Icons.check_circle_rounded
+                        : Icons.queue_music_rounded,
+                    size: 20,
+                    color: MusicPlayColors.electricViolet,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(name)),
+                ],
+              ),
             ),
+          const Divider(),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialogContext, createSentinel),
+            child: const Row(
+              children: [
+                Icon(
+                  Icons.add_circle_outline_rounded,
+                  size: 20,
+                  color: MusicPlayColors.electricViolet,
+                ),
+                SizedBox(width: 12),
+                Text('Criar nova playlist'),
+              ],
+            ),
+          ),
         ],
       ),
     );
-    if (chosen != null && context.mounted) {
-      await _run(
+
+    if (chosen == null || !context.mounted) return;
+    if (chosen == createSentinel) {
+      final createdName = await showTextInputDialog(
         context,
-        () => controller.toggleTrackInPlaylist(chosen, track),
+        title: 'Nova playlist',
+        label: 'Nome da playlist',
+        confirmLabel: 'Criar',
       );
+      if (createdName == null || !context.mounted) return;
+      await _run(context, () async {
+        await controller.createPlaylist(createdName);
+        await controller.addTrackToPlaylist(createdName, track);
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Adicionada à playlist "$createdName".')),
+          );
+        }
+      });
+      return;
     }
+
+    await _run(context, () async {
+      final added = await controller.addTrackToPlaylist(chosen, track);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              added
+                  ? 'Adicionada à playlist "$chosen".'
+                  : 'Esta música já está em "$chosen".',
+            ),
+          ),
+        );
+      }
+    });
   }
 
   Future<void> _confirmDelete(BuildContext context) async {
@@ -186,7 +354,7 @@ class TrackTile extends StatelessWidget {
   }
 }
 
-enum _TrackAction { playlist, delete }
+enum _TrackAction { play, enqueue, favorite, playlist, delete }
 
 String _formatDuration(Duration duration) {
   final minutes = duration.inMinutes;

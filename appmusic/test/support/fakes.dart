@@ -1,3 +1,4 @@
+import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:appmusic/models/audio_track.dart';
@@ -115,14 +116,25 @@ class FakeDownloadService extends DownloadService {
   Future<void> clearCompleted() async => actions.add('clearCompleted');
 }
 
-/// Player falso: só registra o que o app pediu para tocar.
-class FakeAudioHandler extends Fake implements MusicAudioHandler {
+/// Player falso: só registra o que o app pediu para tocar, sem tocar canais nativos.
+class FakeAudioHandler extends BaseAudioHandler
+    with QueueHandler, SeekHandler
+    implements MusicAudioHandler {
   final List<({List<AudioTrack> tracks, int index})> played = [];
+
+  @override
+  Stream<Duration> get positionStream => const Stream<Duration>.empty();
+
+  @override
+  Stream<Duration?> get durationStream => const Stream<Duration?>.empty();
 
   @override
   Future<void> playTracks(List<AudioTrack> tracks, int initialIndex) async {
     played.add((tracks: List.of(tracks), index: initialIndex));
   }
+
+  @override
+  Future<void> appendTrackToQueue(AudioTrack track) async {}
 }
 
 DownloadJob job(
