@@ -4,6 +4,12 @@ Um aplicativo moderno e fluido de reprodução de música offline para Android, 
 
 ---
 
+## 📱 Interface do Aplicativo
+
+<img src="screenshots/musicplay-interface-branca.png" alt="MusicPlay - Interface branca" width="900">
+
+---
+
 ## ✨ Principais Funcionalidades
 
 ### 🎧 Player Offline & Biblioteca
