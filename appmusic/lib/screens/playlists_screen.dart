@@ -5,6 +5,7 @@ import '../models/audio_track.dart';
 import '../providers/app_controller.dart';
 import '../theme/music_play_theme.dart';
 import '../widgets/artwork_tile.dart';
+import '../widgets/mini_player.dart';
 import '../widgets/text_input_dialog.dart';
 import '../widgets/track_picker_sheet.dart';
 import '../widgets/track_tile.dart';
@@ -106,6 +107,9 @@ class PlaylistsScreen extends StatelessWidget {
         body: standalone
             ? MusicPlayAppBackground(imageOpacity: 0.08, child: body)
             : body,
+        bottomNavigationBar: standalone
+            ? MiniPlayer(controller: controller)
+            : null,
       );
     },
   );
@@ -394,6 +398,7 @@ class _PlaylistDetailScreenState extends State<PlaylistDetailScreen> {
                   ],
                 ),
         ),
+        bottomNavigationBar: MiniPlayer(controller: widget.controller),
       );
     },
   );

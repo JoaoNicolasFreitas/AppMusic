@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/audio_track.dart';
 import '../providers/app_controller.dart';
 import '../theme/music_play_theme.dart';
+import '../widgets/mini_player.dart';
 import '../widgets/track_tile.dart';
 
 class FavoritesScreen extends StatelessWidget {
@@ -117,6 +118,7 @@ class FavoritesScreen extends StatelessWidget {
                   ],
                 ),
         ),
+        bottomNavigationBar: MiniPlayer(controller: controller),
       );
     },
   );

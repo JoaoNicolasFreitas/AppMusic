@@ -49,6 +49,16 @@ Erros de `importDownloadedAudio`: `invalid_path`, `file_not_found`, `import_fail
 Emitido só pelo caminho legado do `DownloadManager`. Payload:
 `{downloadId, status: running|paused|completed|failed, bytesDownloaded, totalBytes, progress, speedBytesPerSecond, remainingSeconds, outputUri, mediaId, error}`.
 
+### `appmusic/js_solver` (MethodChannel)
+
+Dart: `DownloadResolver` · Kotlin: `JsChallengeBridge` (`MainActivity`)
+
+| Método | Argumentos | Retorno | Erros |
+|---|---|---|---|
+| `solveYouTubeChallenge` | `{playerUrl, playerScript?, libJs?, coreJs?, requests: [{type, challenges}]}` | JSON string `{solved: {challenge: decoded}}` ou `{needsPlayerScript: true}` | `invalid_args`, `webview_unavailable`, `js_timeout`, `js_eval_failed` |
+
+Executa os módulos locais `assets/js/yt.solver.lib.min.js` e `assets/js/yt.solver.core.min.js` (yt-dlp/ejs 0.9.0) em um `WebView` headless offline com cache em memória de `preprocessed_player` por `playerUrl`.
+
 ## API HTTP do conversor Python (`python_converter/converter_server.py`)
 
 Porta fixa `5000`, escuta em `0.0.0.0` quando iniciado pela GUI. Sem autenticação; CORS `*`.

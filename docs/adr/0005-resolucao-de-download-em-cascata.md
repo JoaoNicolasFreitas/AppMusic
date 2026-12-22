@@ -14,7 +14,8 @@ fonte quebra em momentos diferentes.
 
 1. **Conversor Python local** (yt-dlp + FFmpeg no PC do usuário) — mais confiável e entrega MP3 de verdade.
 2. **Instâncias públicas do Piped** — proxy; usa streams muxed que não são `videoOnly`.
-3. **`youtube_explode_dart` 3.1.0** (versão fixa) — `manifest.muxed.withHighestBitrate()`.
+3. **InnerTube `MWEB` + solver EJS 0.9.0 (`JsChallengeBridge`)** — consulta `/youtubei/v1/player` como cliente `MWEB`, decifra `signatureCipher` e parâmetro `n` localmente via `WebView` headless offline no Android (`assets/js/yt.solver.*.min.js`) com cache em memória de `preprocessed_player`, entregando áudio (M4A/AAC extraído nativamente) e vídeo MP4 sem 403.
+4. **`youtube_explode_dart` 3.1.0** (versão fixa) — fallback final (`manifest.muxed.withHighestBitrate()`).
 
 Links que não são do YouTube viram uma opção única `direct`.
 

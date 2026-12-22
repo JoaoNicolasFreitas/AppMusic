@@ -21,6 +21,7 @@ import java.util.concurrent.Executors
 
 class MainActivity : AudioServiceActivity() {
     private var downloadManagerBridge: DownloadManagerBridge? = null
+    private var jsChallengeBridge: JsChallengeBridge? = null
     private val ioExecutor = Executors.newFixedThreadPool(3)
     private val mainHandler = Handler(Looper.getMainLooper())
     private val channelName = "appmusic/media_deletion"
@@ -75,6 +76,11 @@ class MainActivity : AudioServiceActivity() {
             flutterEngine.dartExecutor.binaryMessenger,
             "appmusic/media_downloader/events"
         ).setStreamHandler(downloadManagerBridge!!.streamHandler)
+        jsChallengeBridge = JsChallengeBridge(this)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "appmusic/js_solver"
+        ).setMethodCallHandler(jsChallengeBridge!!.methodHandler)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 if (call.method != "deleteAudio") {
@@ -95,6 +101,8 @@ class MainActivity : AudioServiceActivity() {
     override fun detachFromFlutterEngine() {
         downloadManagerBridge?.detach()
         downloadManagerBridge = null
+        jsChallengeBridge?.detach()
+        jsChallengeBridge = null
         super.detachFromFlutterEngine()
     }
 

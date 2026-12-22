@@ -4,6 +4,7 @@ import '../models/audio_track.dart';
 import '../providers/app_controller.dart';
 import '../theme/music_play_theme.dart';
 import '../widgets/artwork_tile.dart';
+import '../widgets/mini_player.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({required this.controller, super.key});
@@ -173,6 +174,7 @@ class HistoryScreen extends StatelessWidget {
             ],
           ),
         ),
+        bottomNavigationBar: MiniPlayer(controller: controller),
       );
     },
   );

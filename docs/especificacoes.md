@@ -57,7 +57,7 @@ Cada funcionalidade tem um ID (`F-xx`) para ser referenciada em testes, issues e
 | F-22 | Aleatório e repetição (nenhuma → todas → uma) | `player_screen.dart` |
 | F-23 | Reprodução em segundo plano com notificação e botões de mídia | `audio_service` + `AndroidManifest.xml` |
 | F-24 | Pausar em interrupção (ligação) e retomar depois; pausar ao desconectar fone | `MusicAudioHandler._handleInterruption` |
-| F-25 | Mini player fixo e tela "Tocando agora" com fila | `app.dart` (`_MiniPlayer`), `player_screen.dart` |
+| F-25 | Mini player fixo e tela "Tocando agora" com fila | `widgets/mini_player.dart` (`MiniPlayer`), `player_screen.dart` |
 
 ### Downloads
 
@@ -116,7 +116,7 @@ Regras que os testes devem proteger. ID `RN-xx`.
 **Downloads**
 
 - **RN-30** — Entrada aceita: ID de 11 caracteres `[A-Za-z0-9_-]`, URLs `youtube.com/watch?v=`, `youtu.be/`, `/shorts/`, `/embed/`, `/v/`, `m.youtube.com`, ou qualquer URL `http(s)` com host (link direto).
-- **RN-31** — Ordem de resolução do YouTube: **conversor Python → Piped → youtube_explode_dart**. A primeira que devolver opções vence ([ADR-0005](adr/0005-resolucao-de-download-em-cascata.md)).
+- **RN-31** — Ordem de resolução do YouTube: **conversor Python → Piped → InnerTube MWEB + EJS → youtube_explode_dart**. A primeira que devolver opções vence ([ADR-0005](adr/0005-resolucao-de-download-em-cascata.md)).
 - **RN-32** — Para evitar HTTP 403, o áudio vem do stream **muxed** (vídeo+áudio, progressivo) e o áudio é extraído no aparelho; streams só-áudio DASH não são usados ([ADR-0006](adr/0006-download-http-dart-e-importacao-nativa.md)).
 - **RN-33** — Link direto: título = último segmento da URL sem extensão; extensão = a da URL se tiver até 5 caracteres, senão `mp3`.
 - **RN-34** — Um job por `source_url` (restrição `UNIQUE`). Enfileirar de novo uma URL com job ativo devolve o job existente; se o job anterior já terminou, ele é apagado e um novo é criado. Consequência: não dá para ter MP3 e MP4 do mesmo vídeo ao mesmo tempo.

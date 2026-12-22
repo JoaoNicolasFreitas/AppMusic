@@ -5,6 +5,7 @@ import '../providers/app_controller.dart';
 import '../services/audio_library_service.dart';
 import '../theme/music_play_theme.dart';
 import '../widgets/artwork_tile.dart';
+import '../widgets/mini_player.dart';
 import '../widgets/text_input_dialog.dart';
 import '../widgets/track_tile.dart';
 
@@ -140,34 +141,38 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: Row(
-              children: [
-                _SegmentPill(
-                  label: 'Músicas',
-                  selected: _segment == 0,
-                  onTap: () => setState(() => _segment = 0),
-                ),
-                const SizedBox(width: 8),
-                _SegmentPill(
-                  label: 'Artistas',
-                  selected: _segment == 1,
-                  onTap: () => setState(() {
-                    _segment = 1;
-                    _selectedTrackIds.clear();
-                  }),
-                ),
-                const SizedBox(width: 8),
-                _SegmentPill(
-                  label: 'Álbuns',
-                  selected: _segment == 2,
-                  onTap: () => setState(() {
-                    _segment = 2;
-                    _selectedTrackIds.clear();
-                  }),
-                ),
-              ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: Row(
+                children: [
+                  _SegmentPill(
+                    label: 'Músicas',
+                    selected: _segment == 0,
+                    onTap: () => setState(() => _segment = 0),
+                  ),
+                  const SizedBox(width: 8),
+                  _SegmentPill(
+                    label: 'Artistas',
+                    selected: _segment == 1,
+                    onTap: () => setState(() {
+                      _segment = 1;
+                      _selectedTrackIds.clear();
+                    }),
+                  ),
+                  const SizedBox(width: 8),
+                  _SegmentPill(
+                    label: 'Álbuns',
+                    selected: _segment == 2,
+                    onTap: () => setState(() {
+                      _segment = 2;
+                      _selectedTrackIds.clear();
+                    }),
+                  ),
+                ],
+              ),
             ),
           ),
           if (selectionActive)
@@ -251,6 +256,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ],
         ),
         body: MusicPlayAppBackground(imageOpacity: 0.08, child: body),
+        bottomNavigationBar: MiniPlayer(controller: widget.controller),
       );
     },
   );

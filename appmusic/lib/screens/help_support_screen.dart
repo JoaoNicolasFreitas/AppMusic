@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../providers/app_controller.dart';
 import '../theme/music_play_theme.dart';
+import '../widgets/mini_player.dart';
 
 class HelpSupportScreen extends StatelessWidget {
   const HelpSupportScreen({required this.controller, super.key});
@@ -75,6 +76,7 @@ class HelpSupportScreen extends StatelessWidget {
         ],
       ),
     ),
+    bottomNavigationBar: MiniPlayer(controller: controller),
   );
 }
 

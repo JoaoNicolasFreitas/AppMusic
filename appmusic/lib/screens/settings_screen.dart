@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../providers/app_controller.dart';
 import '../theme/music_play_theme.dart';
 import '../widgets/artwork_tile.dart';
+import '../widgets/mini_player.dart';
 import '../widgets/text_input_dialog.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -226,6 +227,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         backgroundColor: MusicPlayColors.canvasWhite,
         appBar: AppBar(title: const Text('Configurações')),
         body: MusicPlayAppBackground(imageOpacity: 0.08, child: list),
+        bottomNavigationBar: MiniPlayer(controller: widget.controller),
       );
     },
   );

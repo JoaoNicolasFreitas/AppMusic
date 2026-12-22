@@ -363,7 +363,6 @@ class _SearchScreenState extends State<SearchScreen> {
                         item: item,
                         controller: widget.controller,
                         isResolving: _resolvingIds.contains(item.videoId),
-                        onQuickDownload: () => _quickDownload(item),
                         onChooseFormat: () => _chooseFormatAndDownload(item),
                       ),
                   ],
@@ -373,45 +372,6 @@ class _SearchScreenState extends State<SearchScreen> {
         ],
       ],
     );
-  }
-
-  Future<void> _quickDownload(OnlineTrackResult item) async {
-    if (_resolvingIds.contains(item.videoId)) return;
-    setState(() => _resolvingIds.add(item.videoId));
-    try {
-      final preview = await widget.controller.downloadService.resolve(
-        item.sourceUrl,
-      );
-      if (!mounted) return;
-      final audioOpt = preview.options.firstWhere(
-        (opt) => opt.extension != 'mp4',
-        orElse: () => preview.options.first,
-      );
-      await widget.controller.downloadService.enqueue(
-        preview.sourceUrl,
-        audioOpt,
-        title: preview.title.isNotEmpty ? preview.title : item.title,
-        artist: preview.artist ?? item.artist,
-        artworkUrl: preview.artworkUrl ?? item.thumbnailUrl,
-      );
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Baixando "${item.title}" para ouvir offline.'),
-          ),
-        );
-      }
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Falha ao baixar: $error')));
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _resolvingIds.remove(item.videoId));
-      }
-    }
   }
 
   Future<void> _chooseFormatAndDownload(OnlineTrackResult item) async {
@@ -588,14 +548,12 @@ class _OnlineResultTile extends StatelessWidget {
     required this.item,
     required this.controller,
     required this.isResolving,
-    required this.onQuickDownload,
     required this.onChooseFormat,
   });
 
   final OnlineTrackResult item;
   final AppController controller;
   final bool isResolving;
-  final VoidCallback onQuickDownload;
   final VoidCallback onChooseFormat;
 
   @override
@@ -667,7 +625,7 @@ class _OnlineResultTile extends StatelessWidget {
       ),
       onTap: isDownloaded
           ? () => _playDownloaded(matchingJob!.mediaId!)
-          : onQuickDownload,
+          : onChooseFormat,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -703,8 +661,8 @@ class _OnlineResultTile extends StatelessWidget {
             )
           else
             IconButton(
-              tooltip: 'Baixar áudio',
-              onPressed: onQuickDownload,
+              tooltip: 'Baixar música ou vídeo',
+              onPressed: onChooseFormat,
               icon: Container(
                 width: 32,
                 height: 32,
