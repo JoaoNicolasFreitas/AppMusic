@@ -15,7 +15,7 @@ O AppMusic nasceu exclusivo para Android ([ADR-0001](0001-flutter-com-ponte-nati
    - `appmusic/media_downloader`: extrai áudio AAC (`.m4a`) via `AVAssetExportSession(presetName: AVAssetExportPresetAppleM4A)` quando o container baixado possui vídeo (`RN-40`), preservando `.mp4` quando escolhido pelo usuário.
    - `appmusic/js_solver`: executa os módulos locais `assets/js/yt.solver.*.min.js` (yt-dlp/ejs 0.9.0) em um `WKWebView` headless offline via `callAsyncJavaScript`, mantendo cache de `preprocessed_player` em memória.
 2. **Permissões no iOS:** `AudioLibraryService.requestAudioPermission()` retorna `true` imediatamente quando `Platform.isIOS` (o sandbox de `Documents` não requer permissão de sistema).
-3. **CI macOS (`.github/workflows/build-ios.yml`):** gera `AppMusic-iOS.ipa` sem assinatura em `macos-latest` para sideload no Windows 11 com `xtool install` (WSL) ou Sideloadly.
+3. **CI macOS (`.github/workflows/build-ios.yml`):** roda `flutter analyze`, `flutter test` e gera `AppMusic-iOS.ipa` sem assinatura usando Flutter `3.47.2` no runner `macos-15-intel` (com opção manual de runner via `workflow_dispatch`), para sideload no Windows 11 com `xtool install` (WSL + Apple Devices) ou Sideloadly.
 
 ## Consequências
 

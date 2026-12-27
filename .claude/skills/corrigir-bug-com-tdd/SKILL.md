@@ -57,5 +57,7 @@ Tudo verde, sem novos avisos do analyzer (os `deprecated_member_use` de `materia
 ## 5. Registrar
 
 - Em `docs/bugs-conhecidos.md`, troque o status na tabela do topo para `✅ corrigido em <commit>`.
-- Se o comportamento documentado mudou, ajuste `docs/especificacoes.md` e, se for o caso, o `CLAUDE.md`.
+- Se o comportamento documentado mudou, ajuste `docs/especificacoes.md` e sincronize `AGENTS.md` e `CLAUDE.md`.
 - Atualize a tabela "Situação atual" em `docs/testes.md` se um alvo passou a ter cobertura.
+
+> Veja também a skill completa de 7 etapas (bugs e novas funcionalidades) em `.agents/skills/tdd-workflow/SKILL.md`.

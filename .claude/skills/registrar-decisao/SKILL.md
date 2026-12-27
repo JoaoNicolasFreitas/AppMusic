@@ -23,6 +23,6 @@ antes de implementar.
 
 ## Sempre, no mesmo commit
 
-- **Atualize o `CLAUDE.md` da raiz** se a decisão mudar onde encontrar algo, um comando, uma pasta, ou uma regra de trabalho que a IA deve seguir. Só ponteiros, nada de conteúdo longo.
+- **Atualize `AGENTS.md` e `CLAUDE.md` na raiz** (e `docs/README.md`) se a decisão mudar onde encontrar algo, um comando, uma pasta, um arquivo `.md` ou uma regra de trabalho que os agentes devem seguir. Só ponteiros, nada de conteúdo longo.
 - Atualize `docs/arquitetura.md` / `docs/contratos.md` se o fluxo ou contrato mudou.
 - Atualize `docs/planejamento.md` se a decisão conclui ou cria um item de fase.

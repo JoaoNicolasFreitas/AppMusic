@@ -12,9 +12,10 @@ sozinha vira `MissingPluginException`, `PlatformException` ou `ClassCastExceptio
 
 1. **Leia o contrato atual** em `docs/contratos.md` (canal, método, argumentos, retorno, códigos de erro).
 2. **Teste Dart primeiro**: simule o canal com `setMockMethodCallHandler` devolvendo o formato **novo** e escreva o teste do serviço Dart (`AudioLibraryService`, `MediaDeletionService` ou `DownloadService`). Veja falhar.
-3. **Altere os dois lados no mesmo commit**:
+3. **Altere todos os lados afetados no mesmo commit**:
    - Dart: `appmusic/lib/services/*.dart` (nome do canal é string constante no topo da classe).
-   - Kotlin: `MainActivity.kt` (`media_library`, `media_deletion`) ou `DownloadManagerBridge.kt` (`media_downloader`).
+   - Android (Kotlin): `MainActivity.kt` (`media_library`, `media_deletion`), `DownloadManagerBridge.kt` (`media_downloader`) ou `JsChallengeBridge.kt` (`js_solver`).
+   - iOS (Swift): `appmusic/ios/Runner/AppDelegate.swift` (`IosMediaLibraryStore`, `IosDownloadImporter`, `IosJsChallengeBridge`).
    - Python: `python_converter/converter_server.py` **e** quem consome (`DownloadResolver._resolveFromPythonServer`).
 4. **Argumentos sempre como mapa** (`{'id': x}`), lidos no Kotlin com `call.argument<T>("chave")`. Não use argumento posicional (ver D-01 em `docs/bugs-conhecidos.md`).
 5. **Erros**: devolva `result.error("codigo_snake_case", mensagem_em_portugues, null)` e documente o código.

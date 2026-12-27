@@ -10,10 +10,12 @@ appmusic/android/app/debug/
 appmusic/android/app/profile/
 appmusic/android/app/release/
 
-# Binaries / Large APKs (GitHub limits pushes to 100MB max)
+# Binaries / Large APKs & IPAs (GitHub limits pushes to 100MB max)
 *.apk
 *.aab
+*.ipa
 AppMusic-APK/*.apk
+AppMusic-IPA/*.ipa
 
 # Python
 __pycache__/
