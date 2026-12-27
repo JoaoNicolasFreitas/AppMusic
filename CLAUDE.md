@@ -1,6 +1,6 @@
 # CLAUDE.md — mapa do AppMusic
 
-App Android (Flutter + Kotlin) que baixa áudio de links do YouTube/diretos para o MediaStore e
+App mobile (Flutter + Kotlin no Android + Swift no iOS) que baixa áudio de links do YouTube/diretos e
 toca offline. Conversor Python opcional no PC. Tudo em português (UI, docs, commits).
 
 **Este arquivo é um mapa, não um manual.** Os detalhes moram em `docs/`. Leia só o que a tarefa pedir.
@@ -25,7 +25,9 @@ toca offline. Conversor Python opcional no PC. Tudo em português (UI, docs, com
 | `appmusic/lib/services/` | MediaStore, player, downloads, resolver do YouTube |
 | `appmusic/lib/providers/app_controller.dart` | estado global (ChangeNotifier único) |
 | `appmusic/lib/screens/`, `widgets/` | UI |
-| `appmusic/android/app/src/main/kotlin/com/example/appmusic/` | ponte nativa (MediaStore, importação, extração AAC) |
+| `appmusic/android/app/src/main/kotlin/com/example/appmusic/` | ponte nativa Android (MediaStore, importação, extração AAC, solver JS) |
+| `appmusic/ios/Runner/AppDelegate.swift` | ponte nativa iOS (`Documents/AppMusic`, extração AAC, exclusão, solver JS via `WKWebView`) |
+| `.github/workflows/build-ios.yml` | CI macOS que compila e publica o artefato `AppMusic-iOS.ipa` |
 | `appmusic/test/` | testes Flutter; fakes e rede isolada em `test/support/` |
 | `python_converter/` | GUI + servidor yt-dlp (porta 5000); testes em `python_converter/tests/` |
 
@@ -47,7 +49,7 @@ python -m pytest python_converter/tests -q
 
 1. **TDD sempre.** Teste falhando antes de código de produção. Bug = teste de regressão primeiro. Rode `flutter analyze`, `flutter test` e o pytest antes de dizer que terminou. Bug ainda não corrigido fica com o teste marcado `skip: 'B-xx: …'` / `xfail(strict=True)` — ver [docs/testes.md](docs/testes.md#convenções).
 2. **Não quebre o que está nas specs.** Antes de mudar comportamento, procure o `RN-xx` em `docs/especificacoes.md`. Mudar uma regra é decisão do humano: pergunte.
-3. **Contratos nativos mudam dos dois lados** (Dart + Kotlin) e em `docs/contratos.md`.
+3. **Contratos nativos mudam nos lados afetados** (Dart + Kotlin + Swift) e em `docs/contratos.md`.
 4. **Banco:** schema novo = subir `version` + passo em `onUpgrade` + tabela em `docs/arquitetura.md`. Nunca reordene `DownloadJobStatus` (é salvo como índice).
 5. **Branch:** o trabalho do Allan vai na branch `Allan`. Não faça commit/push sem pedido.
 6. **Dúvida de produto ou de escopo → pergunte**, não suponha.

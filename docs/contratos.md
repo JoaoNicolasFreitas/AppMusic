@@ -4,13 +4,13 @@ Fronteiras onde um lado não vê o código do outro. Mudar um contrato quebra em
 execução**, não de compilação — por isso, qualquer alteração aqui precisa mexer nos dois lados
 e ter teste.
 
-## Canais Flutter ↔ Kotlin
+## Canais Flutter ↔ Nativo (Kotlin no Android · Swift no iOS)
 
-Nomes dos canais são strings repetidas no Dart e no Kotlin. Renomear de um lado só = `MissingPluginException`.
+Nomes dos canais são strings repetidas no Dart, no Kotlin (`MainActivity.kt`) e no Swift (`AppDelegate.swift`). Renomear de um lado só = `MissingPluginException`.
 
 ### `appmusic/media_library` (MethodChannel)
 
-Dart: `AudioLibraryService` · Kotlin: `MainActivity`
+Dart: `AudioLibraryService` · Android: `MainActivity` · iOS: `IosMediaLibraryStore` (`AppDelegate.swift`)
 
 | Método | Argumentos | Retorno | Erros |
 |---|---|---|---|
@@ -21,7 +21,7 @@ O Dart lança `FormatException` se algum item vier sem `id` numérico ou `uri` n
 
 ### `appmusic/media_deletion` (MethodChannel)
 
-Dart: `MediaDeletionService` · Kotlin: `MainActivity`
+Dart: `MediaDeletionService` · Android: `MainActivity` · iOS: `IosMediaLibraryStore` (`AppDelegate.swift`)
 
 | Método | Argumentos | Retorno | Erros |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Android 11+: abre `MediaStore.createDeleteRequest` e responde em `onActivityResu
 
 ### `appmusic/media_downloader` (MethodChannel)
 
-Dart: `DownloadService` · Kotlin: `DownloadManagerBridge`
+Dart: `DownloadService` · Android: `DownloadManagerBridge` · iOS: `IosDownloadImporter` (`AppDelegate.swift`)
 
 | Método | Argumentos | Retorno | Usado? |
 |---|---|---|---|
@@ -51,7 +51,7 @@ Emitido só pelo caminho legado do `DownloadManager`. Payload:
 
 ### `appmusic/js_solver` (MethodChannel)
 
-Dart: `DownloadResolver` · Kotlin: `JsChallengeBridge` (`MainActivity`)
+Dart: `DownloadResolver` · Android: `JsChallengeBridge` (`MainActivity`) · iOS: `IosJsChallengeBridge` (`AppDelegate.swift`, via `WKWebView` offline)
 
 | Método | Argumentos | Retorno | Erros |
 |---|---|---|---|

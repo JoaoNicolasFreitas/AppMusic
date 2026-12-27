@@ -1,0 +1,53 @@
+name: Build iOS IPA (MusicPlay)
+
+on:
+  push:
+    branches:
+      - Iphone
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    name: Compilar AppMusic iOS (.ipa)
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: appmusic
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Instalar Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Instalar dependências Dart
+        run: flutter pub get
+
+      - name: Análise estática (flutter analyze)
+        run: flutter analyze
+
+      - name: Testes automatizados (flutter test)
+        run: flutter test
+
+      - name: Compilar iOS release (sem assinatura)
+        run: flutter build ios --release --no-codesign
+
+      - name: Empacotar AppMusic-iOS.ipa
+        run: |
+          rm -rf build/ios/ipa_out
+          mkdir -p build/ios/ipa_out/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ios/ipa_out/Payload/
+          cd build/ios/ipa_out
+          zip -r -y AppMusic-iOS.ipa Payload
+          ls -lh AppMusic-iOS.ipa
+
+      - name: Publicar artefato AppMusic-iOS.ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppMusic-iOS-ipa
+          path: appmusic/build/ios/ipa_out/AppMusic-iOS.ipa
+          retention-days: 30

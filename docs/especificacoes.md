@@ -15,11 +15,11 @@ Componentes:
 | Componente | Pasta | Papel |
 |---|---|---|
 | App Flutter | `appmusic/lib/` | UI, estado, player, fila de downloads |
-| Código nativo Android (Kotlin) | `appmusic/android/app/src/main/kotlin/…` | MediaStore (listar, capa, excluir), importar download, extrair áudio do MP4 |
+| Código nativo Android (Kotlin) | `appmusic/android/app/src/main/kotlin/…` | MediaStore (listar, capa, excluir), importar download, extrair áudio do MP4, solver JS |
+| Código nativo iOS (Swift) | `appmusic/ios/Runner/AppDelegate.swift` | Pasta `Documents/AppMusic` (integrada ao app Arquivos), extração AAC (`AVAssetExportSession`), exclusão, solver JS (`WKWebView`) |
 | Conversor Python (opcional, no PC) | `python_converter/` | GUI + servidor HTTP com yt-dlp/FFmpeg que o app pode usar como fonte |
 
-Plataforma-alvo: **somente Android**. As pastas `ios/`, `web/`, `windows/`, `linux/`, `macos/`
-são o scaffold padrão do Flutter e não funcionam com os canais nativos (ver [ADR-0001](adr/0001-flutter-com-ponte-nativa-android.md)).
+Plataformas-alvo: **Android e iOS (iPhone, iOS 15+)** (ver [ADR-0001](adr/0001-flutter-com-ponte-nativa-android.md) e [ADR-0008](adr/0008-suporte-ios-swift-e-ci-macos.md)). As pastas `web/`, `windows/`, `linux/`, `macos/` são o scaffold padrão do Flutter.
 
 ## 2. Funcionalidades
 
@@ -137,7 +137,7 @@ Regras que os testes devem proteger. ID `RN-xx`.
 
 ## 5. Fora de escopo (hoje)
 
-- iOS, web e desktop.
+- Web e desktop.
 - Streaming, contas, sincronização na nuvem.
 - Edição de tags/metadados, letras, equalizador.
 

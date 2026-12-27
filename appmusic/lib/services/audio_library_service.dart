@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -6,7 +8,12 @@ import '../models/audio_track.dart';
 enum AudioSort { newestFirst, oldestFirst, titleAsc, titleDesc, artistAsc }
 
 class AudioLibraryService {
+  AudioLibraryService({bool Function()? isIOS}) : _isIOS = isIOS ?? _defaultIsIOS;
+
   static const _channel = MethodChannel('appmusic/media_library');
+  final bool Function() _isIOS;
+
+  static bool _defaultIsIOS() => Platform.isIOS;
 
   static bool shouldSkipAudioFile(String? fileName) {
     final normalized = fileName?.trim();
@@ -37,6 +44,8 @@ class AudioLibraryService {
   }
 
   Future<bool> requestAudioPermission() async {
+    if (_isIOS()) return true;
+
     var status = await Permission.audio.status;
     if (!status.isGranted) {
       status = await Permission.audio.request();

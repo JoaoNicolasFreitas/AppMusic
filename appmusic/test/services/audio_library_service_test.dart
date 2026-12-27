@@ -197,6 +197,15 @@ void main() {
     expect(result, bytes);
   });
 
+  test(
+    'requestAudioPermission returns true immediately on iOS without invoking permission_handler',
+    () async {
+      final service = AudioLibraryService(isIOS: () => true);
+
+      expect(await service.requestAudioPermission(), isTrue);
+    },
+  );
+
   group('sortTracks', () {
     final tracks = [
       track(1, title: 'banana', artist: 'Zeca', dateAdded: 20),

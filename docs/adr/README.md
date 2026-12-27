@@ -12,6 +12,7 @@ Os ADRs 0001–0007 são **retroativos**: documentam decisões que já estavam n
 | [0005](0005-resolucao-de-download-em-cascata.md) | Resolução de download em cascata (Python → Piped → youtube_explode) | Aceito |
 | [0006](0006-download-http-dart-e-importacao-nativa.md) | Download HTTP no Dart + importação/extração de AAC no Kotlin | Aceito |
 | [0007](0007-reproducao-com-audio-service-e-just-audio.md) | Reprodução com audio_service + just_audio | Aceito |
+| [0008](0008-suporte-ios-swift-e-ci-macos.md) | Suporte iOS com ponte nativa Swift e geração de `.ipa` via GitHub Actions | Aceito |
 
 ## Como criar um ADR
 
