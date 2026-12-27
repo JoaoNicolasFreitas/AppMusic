@@ -1,0 +1,4 @@
+-keep class com.ryanheise.audioservice.** { *; }
+-keep class com.example.appmusic.** { *; }
+-dontwarn com.google.android.exoplayer2.**
+-dontwarn androidx.media3.**

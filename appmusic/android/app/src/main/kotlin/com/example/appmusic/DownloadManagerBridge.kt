@@ -22,11 +22,13 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.nio.ByteBuffer
 import java.util.Locale
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 class DownloadManagerBridge(private val context: Context) {
     private val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
     private val handler = Handler(Looper.getMainLooper())
+    private val importExecutor = Executors.newSingleThreadExecutor()
     private data class DownloadState(
         val title: String,
         var finalized: Boolean = false,
@@ -52,15 +54,25 @@ class DownloadManagerBridge(private val context: Context) {
                     ?: (call.arguments as? List<Number>)
                 restoreDownloads(ids, result)
             }
-            "importDownloadedAudio" -> importDownloadedAudio(
-                call.argument<String>("filePath"),
-                call.argument<String>("title"),
-                call.argument<String>("artist"),
-                call.argument<String>("album"),
-                call.argument<String>("extension"),
-                call.argument<String>("artworkPath"),
-                result,
-            )
+            "importDownloadedAudio" -> {
+                val filePath = call.argument<String>("filePath")
+                val title = call.argument<String>("title")
+                val artist = call.argument<String>("artist")
+                val album = call.argument<String>("album")
+                val extension = call.argument<String>("extension")
+                val artworkPath = call.argument<String>("artworkPath")
+                importExecutor.execute {
+                    importDownloadedAudio(
+                        filePath,
+                        title,
+                        artist,
+                        album,
+                        extension,
+                        artworkPath,
+                        result,
+                    )
+                }
+            }
             else -> result.notImplemented()
         }
     }
@@ -77,6 +89,7 @@ class DownloadManagerBridge(private val context: Context) {
 
     fun detach() {
         handler.removeCallbacksAndMessages(null)
+        importExecutor.shutdown()
         eventSink = null
     }
 
@@ -171,12 +184,16 @@ class DownloadManagerBridge(private val context: Context) {
         result: MethodChannel.Result,
     ) {
         if (filePath.isNullOrBlank()) {
-            result.error("invalid_path", "Caminho do arquivo baixado é inválido.", null)
+            handler.post {
+                result.error("invalid_path", "Caminho do arquivo baixado é inválido.", null)
+            }
             return
         }
         val sourceFile = File(filePath)
         if (!sourceFile.exists()) {
-            result.error("file_not_found", "Arquivo temporário não encontrado.", null)
+            handler.post {
+                result.error("file_not_found", "Arquivo temporário não encontrado.", null)
+            }
             return
         }
 
@@ -265,14 +282,18 @@ class DownloadManagerBridge(private val context: Context) {
                 } catch (_: Exception) {}
             }
 
-            result.success(
-                mapOf(
-                    "mediaId" to mediaId,
-                    "outputUri" to outputUri.toString(),
+            handler.post {
+                result.success(
+                    mapOf(
+                        "mediaId" to mediaId,
+                        "outputUri" to outputUri.toString(),
+                    )
                 )
-            )
+            }
         } catch (error: Exception) {
-            result.error("import_failed", error.message ?: "Falha ao importar o áudio.", null)
+            handler.post {
+                result.error("import_failed", error.message ?: "Falha ao importar o áudio.", null)
+            }
         }
     }
 

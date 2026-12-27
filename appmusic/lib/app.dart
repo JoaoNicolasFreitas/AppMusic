@@ -1,18 +1,17 @@
 import 'dart:async';
 
-import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 
-import 'models/audio_track.dart';
 import 'providers/app_controller.dart';
 import 'screens/download_screen.dart';
 import 'screens/home_screen.dart';
-import 'screens/library_screen.dart';
-import 'screens/player_screen.dart';
-import 'screens/playlists_screen.dart';
-import 'screens/settings_screen.dart';
+import 'screens/onboarding_screen.dart';
+import 'screens/profile_screen.dart';
+import 'screens/search_screen.dart';
+import 'screens/splash_screen.dart';
 import 'services/music_audio_handler.dart';
-import 'widgets/artwork_tile.dart';
+import 'theme/music_play_theme.dart';
+import 'widgets/mini_player.dart';
 
 class AppMusicApp extends StatefulWidget {
   const AppMusicApp({
@@ -48,16 +47,78 @@ class _AppMusicAppState extends State<AppMusicApp> {
   }
 
   @override
+  Widget build(BuildContext context) =>
+      MusicPlayShellApp(controller: _controller);
+}
+
+class MusicPlayShellApp extends StatefulWidget {
+  const MusicPlayShellApp({required this.controller, super.key});
+
+  final AppController controller;
+
+  @override
+  State<MusicPlayShellApp> createState() => _MusicPlayShellAppState();
+}
+
+class _MusicPlayShellAppState extends State<MusicPlayShellApp> {
+  final GlobalKey<ScaffoldMessengerState> _messengerKey =
+      GlobalKey<ScaffoldMessengerState>();
+  String? _lastShownError;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onControllerNotification);
+  }
+
+  @override
+  void didUpdateWidget(covariant MusicPlayShellApp oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onControllerNotification);
+      widget.controller.addListener(_onControllerNotification);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerNotification);
+    super.dispose();
+  }
+
+  void _onControllerNotification() {
+    final err = widget.controller.errorMessage;
+    if (err == null) {
+      _lastShownError = null;
+      return;
+    }
+    if (err != _lastShownError) {
+      _lastShownError = err;
+      _messengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(err)),
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'AppMusic',
+    title: 'MusicPlay',
+    scaffoldMessengerKey: _messengerKey,
     debugShowCheckedModeBanner: false,
-    theme: _buildTheme(true),
-    home: AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) => Theme(
-        data: _buildTheme(_controller.isDarkTheme),
-        child: _HomeShell(controller: _controller),
-      ),
+    theme: MusicPlayTheme.white(),
+    home: ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        if (!widget.controller.isInitialized) {
+          return const MusicPlaySplashScreen();
+        }
+        if (!widget.controller.onboardingCompleted) {
+          return OnboardingScreen(
+            onFinish: widget.controller.completeOnboarding,
+          );
+        }
+        return _HomeShell(controller: widget.controller);
+      },
     ),
   );
 }
@@ -74,102 +135,64 @@ class _HomeShell extends StatefulWidget {
 class _HomeShellState extends State<_HomeShell> {
   int _tabIndex = 0;
 
+  void _selectTab(int index) {
+    if (index >= 0 && index < 4) {
+      setState(() => _tabIndex = index);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(controller: widget.controller),
-      LibraryScreen(controller: widget.controller),
-      PlaylistsScreen(controller: widget.controller),
+      HomeScreen(
+        controller: widget.controller,
+        onNavigateTab: _selectTab,
+      ),
+      SearchScreen(controller: widget.controller),
       DownloadScreen(controller: widget.controller),
-      SettingsScreen(controller: widget.controller),
-    ];
-    const titles = [
-      'Início',
-      'Músicas',
-      'Playlists',
-      'Downloads',
-      'Configurações',
+      ProfileScreen(controller: widget.controller),
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        leadingWidth: 62,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 14, top: 8, bottom: 8),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFB69AFF), Color(0xFF7954E8)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+      backgroundColor: MusicPlayColors.canvasWhite,
+      body: MusicPlayAppBackground(
+        imageOpacity: 0.08,
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              if (widget.controller.errorMessage != null)
+                MaterialBanner(
+                  backgroundColor: MusicPlayColors.lavenderTint,
+                  content: Text(
+                    widget.controller.errorMessage!,
+                    style: const TextStyle(color: MusicPlayColors.inkDeep),
+                  ),
+                  leading: const Icon(
+                    Icons.error_outline_rounded,
+                    color: MusicPlayColors.royalViolet,
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: widget.controller.clearError,
+                      child: const Text('Fechar'),
+                    ),
+                  ],
+                ),
+              Expanded(
+                child: IndexedStack(index: _tabIndex, children: pages),
               ),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(Icons.graphic_eq_rounded, color: Colors.white),
+            ],
           ),
         ),
-        title: Text(titles[_tabIndex]),
-        actions: [
-          if (_tabIndex != 4)
-            IconButton(
-              tooltip: 'Atualizar biblioteca',
-              onPressed: widget.controller.refreshLibrary,
-              icon: const Icon(Icons.refresh_rounded),
-            ),
-        ],
-      ),
-      body: Column(
-        children: [
-          if (widget.controller.errorMessage != null)
-            MaterialBanner(
-              content: Text(widget.controller.errorMessage!),
-              leading: const Icon(Icons.error_outline_rounded),
-              actions: [
-                TextButton(
-                  onPressed: widget.controller.clearError,
-                  child: const Text('Fechar'),
-                ),
-              ],
-            ),
-          Expanded(
-            child: IndexedStack(index: _tabIndex, children: pages),
-          ),
-        ],
       ),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _MiniPlayer(controller: widget.controller),
-          NavigationBar(
+          MiniPlayer(controller: widget.controller, safeArea: false),
+          _MusicPlayBottomBar(
             selectedIndex: _tabIndex,
-            onDestinationSelected: (index) => setState(() => _tabIndex = index),
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home_rounded),
-                label: 'Início',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.library_music_outlined),
-                selectedIcon: Icon(Icons.library_music_rounded),
-                label: 'Músicas',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.queue_music_outlined),
-                selectedIcon: Icon(Icons.queue_music_rounded),
-                label: 'Playlists',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.download_outlined),
-                selectedIcon: Icon(Icons.download_rounded),
-                label: 'Downloads',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.settings_outlined),
-                selectedIcon: Icon(Icons.settings_rounded),
-                label: 'Ajustes',
-              ),
-            ],
+            onSelected: _selectTab,
           ),
         ],
       ),
@@ -177,177 +200,77 @@ class _HomeShellState extends State<_HomeShell> {
   }
 }
 
-class _MiniPlayer extends StatelessWidget {
-  const _MiniPlayer({required this.controller});
+class _MusicPlayBottomBar extends StatelessWidget {
+  const _MusicPlayBottomBar({
+    required this.selectedIndex,
+    required this.onSelected,
+  });
 
-  final AppController controller;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  static const _items = [
+    (Icons.home_outlined, Icons.home_rounded, 'Início'),
+    (Icons.search_rounded, Icons.search_rounded, 'Busca'),
+    (Icons.download_outlined, Icons.download_rounded, 'Download'),
+    (Icons.person_outline_rounded, Icons.person_rounded, 'Perfil'),
+  ];
 
   @override
-  Widget build(BuildContext context) => StreamBuilder<MediaItem?>(
-    stream: controller.audioHandler.mediaItem,
-    builder: (context, itemSnapshot) {
-      final item = itemSnapshot.data;
-      if (item == null) return const SizedBox.shrink();
-      final id = int.tryParse(item.id);
-      AudioTrack? track;
-      for (final candidate in controller.tracks) {
-        if (candidate.id == id) {
-          track = candidate;
-          break;
-        }
-      }
-      if (track == null) return const SizedBox.shrink();
-
-      return Material(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
-        child: InkWell(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => PlayerScreen(controller: controller),
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 44,
-                  height: 44,
-                  child: ArtworkTile(track: track, size: 44),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      color: MusicPlayColors.surfaceWhite,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      border: const Border(
+        top: BorderSide(color: MusicPlayColors.lavenderBorder),
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: MusicPlayColors.royalViolet.withValues(alpha: 0.08),
+          blurRadius: 20,
+          offset: const Offset(0, -4),
+        ),
+      ],
+    ),
+    child: SafeArea(
+      top: false,
+      child: SizedBox(
+        height: 64,
+        child: Row(
+          children: [
+            for (var i = 0; i < _items.length; i++)
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => onSelected(i),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        item.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall,
+                      Icon(
+                        selectedIndex == i ? _items[i].$2 : _items[i].$1,
+                        size: 24,
+                        color: selectedIndex == i
+                            ? MusicPlayColors.royalViolet
+                            : MusicPlayColors.inkDeep,
                       ),
+                      const SizedBox(height: 4),
                       Text(
-                        item.artist ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall,
+                        _items[i].$3,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: selectedIndex == i
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                          color: selectedIndex == i
+                              ? MusicPlayColors.royalViolet
+                              : MusicPlayColors.inkDeep,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Música anterior',
-                  onPressed: () => _runAudioAction(
-                    controller,
-                    controller.audioHandler.skipToPrevious(),
-                  ),
-                  icon: const Icon(Icons.skip_previous_rounded),
-                ),
-                StreamBuilder<PlaybackState>(
-                  stream: controller.audioHandler.playbackState,
-                  builder: (context, stateSnapshot) {
-                    final isPlaying = stateSnapshot.data?.playing ?? false;
-                    return IconButton(
-                      tooltip: isPlaying ? 'Pausar' : 'Reproduzir',
-                      onPressed: () => _playPause(controller, isPlaying),
-                      icon: Icon(
-                        isPlaying
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                      ),
-                    );
-                  },
-                ),
-                IconButton(
-                  tooltip: 'Próxima música',
-                  onPressed: () => _runAudioAction(
-                    controller,
-                    controller.audioHandler.skipToNext(),
-                  ),
-                  icon: const Icon(Icons.skip_next_rounded),
-                ),
-                IconButton(
-                  tooltip: 'Abrir reprodutor',
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => PlayerScreen(controller: controller),
-                    ),
-                  ),
-                  icon: const Icon(Icons.open_in_full_rounded),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    },
-  );
-
-  Future<void> _playPause(AppController controller, bool isPlaying) async {
-    await _runAudioAction(
-      controller,
-      isPlaying
-          ? controller.audioHandler.pause()
-          : controller.audioHandler.play(),
-    );
-  }
-
-  Future<void> _runAudioAction(
-    AppController controller,
-    Future<void> action,
-  ) async {
-    try {
-      await action;
-    } catch (error) {
-      controller.reportError(error);
-    }
-  }
-}
-
-ThemeData _buildTheme(bool dark) {
-  const accent = Color(0xFF9B7BFF);
-  final brightness = dark ? Brightness.dark : Brightness.light;
-  final colorScheme = ColorScheme.fromSeed(
-    seedColor: accent,
-    brightness: brightness,
-    surface: dark ? const Color(0xFF17171F) : const Color(0xFFF6F4FA),
-  );
-  return ThemeData(
-    useMaterial3: true,
-    brightness: brightness,
-    colorScheme: colorScheme,
-    scaffoldBackgroundColor: dark
-        ? const Color(0xFF0B0B0F)
-        : const Color(0xFFF6F4FA),
-    appBarTheme: const AppBarTheme(
-      centerTitle: false,
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-    ),
-    cardTheme: CardThemeData(
-      color: dark ? const Color(0xFF17171F) : Colors.white,
-      elevation: 0,
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: colorScheme.surfaceContainerHighest,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide.none,
-      ),
-    ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: colorScheme.surface,
-      indicatorColor: accent.withValues(alpha: .18),
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => TextStyle(
-          fontSize: 11,
-          fontWeight: states.contains(WidgetState.selected)
-              ? FontWeight.w700
-              : FontWeight.w500,
+              ),
+          ],
         ),
       ),
     ),

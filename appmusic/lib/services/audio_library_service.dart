@@ -90,6 +90,7 @@ class AudioLibraryService {
             milliseconds: (song['duration'] as num?)?.toInt() ?? 0,
           ),
           dateAdded: (song['dateAdded'] as num?)?.toInt(),
+          artworkUri: song['artworkUri'] as String?,
         ),
       );
     }

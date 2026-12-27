@@ -9,6 +9,7 @@ class AudioTrack {
     required this.album,
     required this.duration,
     this.dateAdded,
+    this.artworkUri,
   });
 
   final int id;
@@ -18,14 +19,24 @@ class AudioTrack {
   final String album;
   final Duration duration;
   final int? dateAdded;
+  final String? artworkUri;
 
-  MediaItem toMediaItem() => MediaItem(
-    id: id.toString(),
-    title: title,
-    artist: artist,
-    album: album,
-    duration: duration,
-    artUri: Uri.parse(uri),
-    extras: {'uri': uri, 'mediaId': id, 'loadThumbnailUri': uri},
-  );
+  MediaItem toMediaItem() {
+    final resolvedArt = (artworkUri != null && artworkUri!.trim().isNotEmpty)
+        ? artworkUri!.trim()
+        : uri;
+    return MediaItem(
+      id: id.toString(),
+      title: title,
+      artist: artist,
+      album: album,
+      duration: duration,
+      artUri: Uri.tryParse(resolvedArt),
+      extras: {
+        'uri': uri,
+        'mediaId': id,
+        'loadThumbnailUri': resolvedArt,
+      },
+    );
+  }
 }
