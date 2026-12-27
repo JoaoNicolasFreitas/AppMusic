@@ -26,11 +26,12 @@ jobs:
 
     steps:
       - name: Checkout do repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Instalar Flutter (stable)
+      - name: Instalar Flutter (3.47.2)
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.47.2'
           channel: stable
           cache: true
 
@@ -56,7 +57,7 @@ jobs:
           ls -lh AppMusic-iOS.ipa
 
       - name: Publicar artefato AppMusic-iOS.ipa
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: AppMusic-iOS-ipa
           path: appmusic/build/ios/ipa_out/AppMusic-iOS.ipa
